@@ -1,6 +1,6 @@
 # Census Records
 
-Browse original population schedules for New York (1940 and 1950) and Pennsylvania (1950) by county, enumeration district (ED), and image. Choose a state and year before searching an ED number. Previous New York links still open the same scan, including 1940 links saved without a year.
+Browse original 1950 population schedules from 19 states and 1940 population schedules from New York. Choose a state and year before searching an enumeration district (ED) number. A link saved before the state selector was introduced still opens its original New York scan.
 
 [Open the reader](https://chxfang.github.io/census-image-reader/) · [Brooklyn, 1940, ED 24-2013A, image 3](https://chxfang.github.io/census-image-reader/#year=1940&county=kings-county&ed=24-2013A&page=3) · [Port Chester, 1950, ED 60-329, image 2](https://chxfang.github.io/census-image-reader/#year=1950&county=westchester-county&ed=60-329&page=2)
 
@@ -10,15 +10,16 @@ Browse original population schedules for New York (1940 and 1950) and Pennsylvan
 
 Scroll over the image to zoom and drag to move it. The browser address links to the current image in this reader. **Copy NARA page link** copies the source link for that image. For 1950, the original JPEG opens directly and **View ED at NARA** opens the district's official search results. Image numbers include all scanned pages. For Port Chester ED 60-329, image 1 is the portfolio cover and image 2 is handwritten sheet 1.
 
-**Save this reader to your computer** downloads an HTML file with all three indexes. An internet connection is needed to load the scans from the U.S. National Archives and Records Administration (NARA).
+**Save this reader to your computer** downloads a single HTML file containing the available state indexes. It remembers the selected state and year in the filename. The indexes work locally. The scans load over the internet from the U.S. National Archives and Records Administration (NARA).
 
 ## Coverage and sources
 
-| State | Year | Counties | EDs | Scans |
-| --- | ---: | ---: | ---: | ---: |
-| New York | 1940 | 62 | 16,208 | 382,992 |
-| New York | 1950 | 62 | 20,306 | 606,100 |
-| Pennsylvania | 1950 | 67 | 15,076 | 412,350 |
+| Collection | Counties and county equivalents | EDs | Scan positions |
+| --- | ---: | ---: | ---: |
+| 1940 · New York | 62 | 16,208 | 382,992 |
+| 1950 · 19-state release | 947 | 91,621 | 2,605,645 |
+
+The 1950 release includes Alabama, Connecticut, Delaware, Florida, Georgia, Maine, Maryland, Massachusetts, Mississippi, New Hampshire, New Jersey, New York, North Carolina, Pennsylvania, Rhode Island, South Carolina, Vermont, Virginia, and West Virginia. The county-equivalent count includes Baltimore City and Virginia's 27 independent cities as of 1950. [Coverage, Git commits, and rollback instructions by state](docs/1950-state-versions.md)
 
 The New York 1950 count includes 606,049 regular population scans and 51 supplementary Shinnecock Indian Reservation Schedule (P8) scans. In Suffolk County ED 52-290, use **Schedule type** to switch between the 9 regular scans and the 51 P8 scans. Cities filed separately by NARA appear under their counties. In Pennsylvania, Pittsburgh is under Allegheny County. Bethlehem EDs appear under either Lehigh or Northampton County, according to their location.
 
@@ -30,6 +31,6 @@ In Pennsylvania, the reader includes Pittsburgh ED 77-480B. Its 14 scans appear 
 
 ## Updating the 1950 indexes
 
-For New York, run `python scripts/build_1950_index.py`. For Pennsylvania, run `python scripts/build_1950_pa_index.py`. Both commands run from the repository with Python 3.9 or newer. Pass `--source ny.json` or `--source pa.json` to use a local copy of the respective statewide metadata. Each command validates the image sequences and source corrections before updating its embedded index.
+Each 1950 state has its own file under `data/1950/`. To update Maryland, for example, run `python scripts/build_state_1950.py MD` from the repository. New York and Pennsylvania retain their existing commands, `python scripts/build_1950_index.py` and `python scripts/build_1950_pa_index.py`. Use Python 3.9 or newer. Pass `--source path/to/state.json` to use a local copy of NARA's metadata. Review that state's changes and commit them separately. The reader discovers the state files at runtime. For a local preview, serve the repository with `python -m http.server` and open the localhost address in a browser.
 
 The website code is licensed under the [MIT License](LICENSE). NARA provides the original census scans.

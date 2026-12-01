@@ -480,7 +480,7 @@ function paint(){
   if(year==="1940") paint1940Links(); else paint1950Links();
   byId("copy-note").hidden=true;clearTimeout(copyTimer);byId("copy").textContent="Copy NARA page link";
 }
-function selectRecord(c,d,n=1,requestedSeries="general"){
+function selectRecord(c,d,n=1,requestedSeries="general",saveLink=true){
   ++navigation;
   const validEd=d && Object.hasOwn(index[c],d);
   const newCounty=c!==county;
@@ -497,7 +497,8 @@ function selectRecord(c,d,n=1,requestedSeries="general"){
     options(byId("page"),images.map((_,i)=>[String(i+1),String(i+1)+" / "+images.length]));
   }
   page=Math.min(images.length,Math.max(1,Number.isSafeInteger(n)?n:1));
-  byId("find-note").hidden=true;paint();drawScan();updateHash();
+  byId("find-note").hidden=true;paint();drawScan();
+  if (saveLink) updateHash();
 }
 const pendingIndexes = new Map();
 const packed = byId("packed-states").hasAttribute("data-complete");
@@ -567,6 +568,12 @@ async function readLocation(){
   const nextYear=wants1940 || !available ? "1940" : "1950";
   setCollection(nextState,nextYear);
   const initial=initialRecord;
+  if (!available) {
+    selectRecord(initial.county,initial.ed,initial.page,"general",false);
+    byId("find-note").textContent="The requested state index is unavailable. Showing "+stateNames[state]+" "+year+".";
+    byId("find-note").hidden=false;
+    return;
+  }
   const requestedCounty=params.get("county");
   const inputED=params.get("ed")?.trim().toUpperCase();
   const requestedED=canonicalED(inputED);
@@ -576,7 +583,7 @@ async function readLocation(){
   const requestedSeries=params.get("series") || (d && index[c][d]===null?"reservation":"general");
   selectRecord(c,d,num,requestedSeries);
   if(state!==requestedState || year!==requestedYear || (requestedCounty && county!==requestedCounty) || (requestedED && ed!==requestedED) || num!==page || requestedSeries!==series){
-    byId("find-note").textContent=!available ? "The requested state index is unavailable. Showing "+stateNames[state]+" "+year+"." : "The requested selection is unavailable. The reader is showing an available scan.";byId("find-note").hidden=false;
+    byId("find-note").textContent="The requested selection is unavailable. The reader is showing an available scan.";byId("find-note").hidden=false;
   }
 }
 byId("year").onchange=async()=>{
