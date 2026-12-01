@@ -20,3 +20,6 @@
 .geo-locator li button, .geo-locator .leaflet-popup button {
   min-height: auto; padding: .2rem .35rem; font-size: .87rem; margin: .12rem;
 }
+.geo-views,.geo-frontages {display:flex;gap:.4rem 1rem;flex-wrap:wrap;margin:.35rem 0}
+.geo-frontages span {display:inline-flex;align-items:center;gap:.4rem;font-size:.9rem}
+.geo-frontages span::before {content:"";display:inline-block;width:1.4rem;border-top:4px solid var(--ed-color)}

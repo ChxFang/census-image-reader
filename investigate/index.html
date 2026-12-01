@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>Investigate a boundary · Census Records</title>
-  <link rel="stylesheet" href="viewer.css?v=20261201-2">
+  <link rel="stylesheet" href="viewer.css?v=20261201-3">
 </head>
 <body>
 <header class="mast"><a class="brand" href="../"><i aria-hidden="true"></i>Census Records</a><a id="reader" href="../">Back to census reader</a></header>
@@ -37,6 +37,7 @@
           <div id="precision-key" class="legend"></div>
         </div>
         <div id="generic-map"></div>
+        <div id="case-evidence" class="selection" hidden></div>
         <div id="boundary-info" class="explanation" hidden></div>
       </section>
     </div>
@@ -48,11 +49,13 @@
         <div class="service-fields"><label>Analysis service URL<input id="endpoint" type="url" placeholder="https://…" spellcheck="false" autocomplete="off" required></label><label><span id="credential-label">Project access code</span><input id="credential" type="password" autocomplete="off" spellcheck="false"></label></div>
         <p id="api-notice"></p>
         <p id="test-target"></p>
+        <label><input type="checkbox" id="fresh-page"> Read the test page again with AI (uses API credit)</label>
         <label id="question-label" hidden>Boundary question <input id="question" maxlength="600" placeholder="Which side of the street or corner is disputed?"></label>
         <div class="actions"><button id="test-one" type="submit" value="test">Test one page</button><button id="run" type="submit" class="primary" value="all">Analyze schedule images</button><button id="run-suggest" type="submit" value="suggest" hidden>Request AI suggestion</button><button id="cancel" type="button" hidden>Cancel</button></div>
         <p id="analysis-status" role="status" aria-live="polite" hidden></p>
       </form>
       <div id="test-result" class="test-result" hidden></div>
+      <details id="previous-readings" class="pages" hidden><summary></summary><ul></ul></details>
       <div class="table-tools"><label for="search">Find an address</label><input type="search" id="search" placeholder="Street, number, or district"></div>
       <div class="table-wrap"><table><thead><tr><th scope="col">Address on schedule</th><th scope="col">Recorded ED</th><th scope="col">Location evidence</th><th scope="col">Original record</th></tr></thead><tbody id="evidence-body"></tbody></table></div>
       <details class="pages"><summary>Page-by-page review</summary><div class="page-list" id="page-list"></div></details>
@@ -60,6 +63,6 @@
     <details class="sources"><summary>Map and archival sources</summary><ul id="sources"></ul></details>
   </div>
 </main>
-<script type="module" src="viewer.js?v=20261201-2"></script>
+<script type="module" src="viewer.js?v=20261201-3"></script>
 </body>
 </html>

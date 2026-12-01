@@ -1,5 +1,6 @@
 import "./geography/leaflet.js";
 import {fetchRoadNetwork,commonNodes,boundedRoute} from "./geography/road-network.js";
+import {boroughs,matchNYC,nycSource,addressKey,completeAddress,streetKey} from "./geography/nyc-addresses.js";
 
 const L = window.L;
 const asset = name => new URL("./geography/" + name, import.meta.url).href;
@@ -14,7 +15,7 @@ document.head.append(localStyle);
 
 const states = new Map();
 const lookupCache = new Map();
-const boroughCities = {36047:"Brooklyn", 36061:"New York", 36085:"Staten Island", 36005:"Bronx"};
+const censusSource="https://geocoding.geo.census.gov/geocoder/Geocoding_Services_API.html";
 const color = ["#692a79","#0e6c71"];
 const element = (tag,text) => {
   const el = document.createElement(tag);
@@ -50,7 +51,7 @@ function localityFromDescription(text, county, id, indexedCity) {
     }
     if (groups.size > 1) break;
   }
-  if (boroughCities[id]) return {name:boroughCities[id]};
+  if (boroughs[id]) return {name:boroughs[id][1],source:"county index"};
   if (/ city$/i.test(county.name)) return {name:county.name.replace(/ city$/i,"")};
   return null;
 }
@@ -74,13 +75,6 @@ async function reference(state) {
   }
   return states.get(state);
 }
-
-const abbreviations = new Map(Object.entries({
-  street:"st", avenue:"ave", boulevard:"blvd", circle:"cir", court:"ct", drive:"dr",
-  lane:"ln", parkway:"pkwy", place:"pl", road:"rd", square:"sq", terrace:"ter",
-  east:"e", north:"n", south:"s", west:"w", northeast:"ne", northwest:"nw", southeast:"se", southwest:"sw"
-}));
-const streetKey = street => normalize(street).split(" ").map(s=>abbreviations.get(s)||s).join(" ");
 
 // Look for common vertices rather than apparent line crossings at overpasses.
 function addStreetFinder(container,map,life){
@@ -126,6 +120,11 @@ function evaluate(matches, street, number, city, state, countyId) {
   const qualified = matches.filter(m=>{
     const p = m.parts || {};
     const road = [p.preDirection,p.preType,p.preQualifier,p.streetName,p.suffixType,p.suffixDirection,p.suffixQualifier].filter(Boolean).join(" ");
+    const numeric=/^\d+$/.test(number)&&/^\d+$/.test(p.fromAddress)&&/^\d+$/.test(p.toAddress);
+    if(numeric){
+      const n=Number(number),a=Number(p.fromAddress),b=Number(p.toAddress);
+      if(n<Math.min(a,b)||n>Math.max(a,b)||(a%2===b%2&&n%2!==a%2))return false;
+    }
     return m.county === countyId && normalize(p.state) === normalize(state)
       && normalize(p.city) === normalize(city) && streetKey(road) === streetKey(street)
       && String(m.name || "").split(/\s/)[0].toLowerCase() === number.toLowerCase()
@@ -134,7 +133,41 @@ function evaluate(matches, street, number, city, state, countyId) {
   if (qualified.length !== 1) return {point:null,precision:"unlocated",status:qualified.length>1?
     "Multiple matching street ranges in this locality.": matches.length?
     "Returned addresses did not uniquely match the named street, locality and county.":"No matching 2020 street range."};
-  return {point:qualified[0].point, precision:"range", status:"Interpolated on a 2020 Census street range.", matchedAddress:String(qualified[0].name)};
+  return {point:qualified[0].point, precision:"range",status:"Interpolated on a 2020 Census street range.",source:censusSource,matchedAddress:String(qualified[0].name)};
+}
+
+function cachedMatch(key){
+  if(lookupCache.has(key))return lookupCache.get(key);
+  try{
+    const saved=JSON.parse(localStorage.getItem("ed-map-address-v1:"+key));
+    if(saved?.expires>Date.now() && saved.result && (!saved.result.point ||
+      (saved.result.point.length===2&&saved.result.point.every(Number.isFinite)))){
+      lookupCache.set(key,saved.result);return saved.result;
+    }
+  }catch{/* Local storage is optional. */}
+  return null;
+}
+function saveMatch(key,result){
+  lookupCache.set(key,result);
+  try{localStorage.setItem("ed-map-address-v1:"+key,JSON.stringify({
+    expires:Date.now()+(result.precision==="point"||result.precision==="building"?90:7)*86400000,result
+  }));}catch{/* Keep session results when storage is full or disabled. */}
+}
+
+function nearBlock(point,geometry){
+  const poly=geometry?.type==="Polygon"?geometry.coordinates[0]:null;
+  if(!poly?.length)return true;
+  const cos=Math.cos(point[1]*Math.PI/180);
+  let inside=false;
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+    const a=poly[i],b=poly[j];
+    if((a[1]>point[1])!==(b[1]>point[1]) && point[0]<(b[0]-a[0])*(point[1]-a[1])/(b[1]-a[1])+a[0])inside=!inside;
+    const ax=(a[0]-point[0])*cos*111000,ay=(a[1]-point[1])*111000;
+    const dx=(b[0]-a[0])*cos*111000,dy=(b[1]-a[1])*111000;
+    const t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/(dx*dx+dy*dy||1)));
+    if(Math.hypot(ax+t*dx,ay+t*dy)<=30)return true;
+  }
+  return inside;
 }
 
 function censusClient(container, signal) {
@@ -174,7 +207,7 @@ export function renderGenericMap(container,{contexts,addresses=[],onSelect,onLoc
   const context = contexts?.[0];
   container.replaceChildren();
   container.classList.add("geo-locator");
-  const inactive={destroy(){},select(){},clearCandidates(){},async showCandidate(){return {drawn:false,note:"Select an ED first."};}};
+  const inactive={destroy(){},select(){},clearCandidates(){},async whenLocated(){return [];},async showCandidate(){return {drawn:false,note:"Select an ED first."};}};
   if (!context) return inactive;
   const notice = element("p","Finding the reference area…");
   const canvas = element("div");
@@ -205,12 +238,17 @@ export function renderGenericMap(container,{contexts,addresses=[],onSelect,onLoc
   source.target="_blank"; source.rel="noopener noreferrer";
   const attribution = element("p"); attribution.className = "geo-attribution";
   attribution.append(source,document.createTextNode(" · "),maps);
-  container.append(notice,canvas,form,info,detail,attribution);
+  const views=element("div");views.className="geo-views";
+  const allButton=element("button","Show all matched addresses"),blockButton=element("button","Show historical block");
+  for(const b of [allButton,blockButton]){b.type="button";b.hidden=true;views.append(b);}
+  container.append(notice,canvas,views,form,info,detail,attribution);
   const map = L.map(canvas,{scrollWheelZoom:false,zoomControl:true,keyboard:true}).setView([38,-80],5);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{
     maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
   }).addTo(map);
   const markers = L.layerGroup().addTo(map);
+  const outsideMarkers=L.layerGroup();
+  const referenceLayers=L.featureGroup().addTo(map);
   const candidates = L.featureGroup().addTo(map);
   let candidateGeneration=0, candidateExtent=null;
   addStreetFinder(container,map,life);
@@ -223,6 +261,46 @@ export function renderGenericMap(container,{contexts,addresses=[],onSelect,onLoc
   const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(()=>map.invalidateSize({pan:false}));
   observer?.observe(canvas);
   let active = true, busy=false, countyId=null, state=context.state.toUpperCase(), client=null;
+  let allPoints=[],latestResults=[],currentRun=null;
+  const blockEvidence=context.blockEvidence;
+  function showBlock(){
+    if(!referenceLayers.getLayers().length)return;
+    outsideMarkers.remove();fit(referenceLayers.getBounds(),18);
+  }
+  if(blockEvidence?.block){
+    const outline=L.geoJSON(blockEvidence.block,{style:{color:"#655b52",weight:3,fillColor:"#fff9ea",fillOpacity:.11}}).addTo(referenceLayers);
+    outline.bindTooltip(element("span","Block identified in the historical records · modern outline"));
+    for(const f of blockEvidence.frontages||[]){
+      if(!f.geometry||!contexts.some(c=>c.ed===f.ed))continue;
+      const i=contexts.findIndex(c=>c.ed===f.ed);
+      L.geoJSON(f.geometry,{style:{color:color[Math.max(0,i)%color.length],weight:6,opacity:.85}})
+        .bindTooltip(element("span","ED "+f.ed+" · "+f.street+" · frontage named in the record")).addTo(referenceLayers);
+    }
+    const apartment=blockEvidence.namedApartment;
+    if(apartment?.coordinates?.length===2&&contexts.some(c=>c.ed===apartment.ed)){
+      const ix=contexts.findIndex(c=>c.ed===apartment.ed);
+      L.circleMarker([apartment.coordinates[1],apartment.coordinates[0]],{color:"#fff",weight:2,radius:8,fillColor:color[Math.max(0,ix)%color.length],fillOpacity:1})
+        .bindTooltip(element("span",apartment.address+" · ED "+apartment.ed))
+        .bindPopup(element("p",apartment.address+" · ED "+apartment.ed+". "+(apartment.note||"Named in the ED description; marker is the modern address point.")))
+        .addTo(referenceLayers);
+    }
+    blockButton.hidden=false;showBlock();
+    blockButton.addEventListener("click",showBlock,{signal:life.signal});
+    const archival=element("p",blockEvidence.note||"The outline locates the historical block on modern streets. Its internal ED boundary remains uncertain.");
+    container.insertBefore(archival,views);
+    const key=element("div");key.className="geo-frontages";
+    for(const [i,c] of contexts.entries()){
+      const names=(blockEvidence.frontages||[]).filter(f=>f.ed===c.ed).map(f=>f.street);
+      if(names.length){const span=element("span","ED "+c.ed+" · "+names.join(", "));span.style.setProperty("--ed-color",color[i%color.length]);key.append(span);}
+    }
+    container.insertBefore(key,views);
+    for(const src of blockEvidence.sources||[]){
+      if(!/^https:\/\//i.test(src.url))continue;
+      const a=element("a",src.name);a.href=src.url;a.target="_blank";a.rel="noopener noreferrer";
+      attribution.append(document.createTextNode(" · "),a);
+    }
+  }
+  allButton.addEventListener("click",()=>{if(allPoints.length){outsideMarkers.addTo(map);fit(allPoints);}}, {signal:life.signal});
   function destroy(){
     if (!active) return;
     active=false;observer?.disconnect();life.abort();map.remove();
@@ -231,7 +309,7 @@ export function renderGenericMap(container,{contexts,addresses=[],onSelect,onLoc
   signal?.addEventListener("abort",destroy,{once:true,signal:life.signal});
   function select(address){
     const marker=byAddress.get(address.id || address);
-    if(marker) {map.setView(marker.getLatLng(),Math.max(16,map.getZoom()));marker.openPopup();}
+    if(marker) {if(outsideMarkers.hasLayer(marker))outsideMarkers.addTo(map);map.setView(marker.getLatLng(),Math.max(16,map.getZoom()));marker.openPopup();}
   }
   function clearCandidates(){candidateGeneration++;candidateExtent=null;candidates.clearLayers();}
   async function showCandidate(candidate,onReview){
@@ -260,7 +338,7 @@ export function renderGenericMap(container,{contexts,addresses=[],onSelect,onLoc
       return route;
     }catch(error){return {drawn:false,note:error.message.includes("Zoom in")?error.message:"The road network could not be matched in this view. Check the two named corners against the source."};}
   }
-  reference(state).then(data=>{
+  const ready=reference(state).then(data=>{
     if (!active) return;
     const match=countyFor(context,data);
     const county=match?.county;
@@ -278,7 +356,9 @@ export function renderGenericMap(container,{contexts,addresses=[],onSelect,onLoc
     const [w,s,e,n]=county.bounds;
     const locality=localityFromDescription(context.descriptionText || context.description,county,countyId,context.city);
     city.value=locality?.name || "";
-    if(locality?.point) {
+    if(blockEvidence?.block) {
+      notice.textContent="Historical block · current street geography. The original records identify the block shown here.";
+    } else if(locality?.point) {
       map.setView([locality.point[1],locality.point[0]],13);
       notice.textContent=locality.label+" · Locality named in the "+locality.source+". The map opens at its 2020 reference point.";
     } else {
@@ -287,72 +367,139 @@ export function renderGenericMap(container,{contexts,addresses=[],onSelect,onLoc
     }
     locate.disabled=!addresses.length;
     form.hidden=!addresses.length;
-    info.textContent=addresses.length?"Confirm the locality before looking up the transcribed addresses.":"Address locations will appear here after transcription and matching.";
+    if(boroughs[countyId]){
+      const a=element("a","NYC AddressPoint");a.href=nycSource;a.target="_blank";a.rel="noopener noreferrer";
+      attribution.append(document.createTextNode(" · "),a);
+    }
+    info.textContent=addresses.length?"Enter the locality from the census schedule to locate its addresses.":"Address locations will appear here after transcription and matching.";
+    if(addresses.length && city.value)startLookup();
   }).catch(()=>{if(active){notice.textContent="County reference data could not be loaded.";form.hidden=true;}});
   map.fire("moveend");
 
-  form.addEventListener("submit",async event=>{
-    event.preventDefault();
-    if(busy || !countyId || !addresses.length) return;
+  const unavailable={point:null,precision:"unlocated",status:"Address lookup unavailable. Retry when the service responds."};
+  function plot(results){
+    markers.clearLayers();outsideMarkers.clearLayers();byAddress.clear();
+    const grouped=new Map();
+    for(const r of results.filter(x=>x.point)){
+      const k=r.point.join(",");
+      if(!grouped.has(k))grouped.set(k,[]);
+      grouped.get(k).push(r);
+    }
+    for(const group of grouped.values()){
+      const {point,address,status,matchedAddress,outsideBlock}=group[0];
+      const different=new Set(group.map(r=>r.address.ed)).size>1;
+      const ix=contexts.findIndex(c=>c.ed===address.ed);
+      const marker=L.circleMarker([point[1],point[0]],{radius:7,weight:2,color:"#fff",
+        fillColor:different?"#483d48":color[Math.max(0,ix)%color.length],fillOpacity:.92}).addTo(outsideBlock?outsideMarkers:markers);
+      const popup=element("div");
+      popup.append(element("p",matchedAddress),element("p",status));
+      if(outsideBlock)popup.append(element("p","Outside the documented block. Check the historical address."));
+      for(const item of group){
+        const a=item.address,link=element("button","ED "+a.ed+" · View record");
+        link.type="button";link.addEventListener("click",()=>onSelect?.(a));popup.append(link);
+        byAddress.set(a.id||a,marker);
+      }
+      marker.bindPopup(popup).bindTooltip(element("span",String(address.house||address.number||"")+" "+address.street));
+      if(group.length===1)marker.on("click",()=>onSelect?.(address));
+    }
+    allPoints=[...grouped.values()].map(([r])=>[r.point[1],r.point[0]]);
+    allButton.hidden=allPoints.length===0;
+  }
+  function fitMatches(points){
+    if(blockEvidence?.block||!points.length)return;
+    let focus=points;
+    if(boroughs[countyId]&&points.length>=5){
+      const median=numbers=>numbers.sort((a,b)=>a-b)[Math.floor(numbers.length/2)];
+      const center=L.latLng(median(points.map(p=>p[0])),median(points.map(p=>p[1])));
+      const distances=points.map(p=>center.distanceTo(p));
+      const radius=Math.max(650,3*median([...distances]));
+      const core=points.filter((_,i)=>distances[i]<=radius);
+      if(core.length>=points.length*.7 && core.length<points.length)focus=core;
+    }
+    fit(focus);
+    notice.textContent=focus.length<points.length?"Map centered on the main group of matched addresses. Choose Show all matched addresses to inspect distant matches.":"Map centered on the matched schedule addresses.";
+  }
+  function startLookup(){
+    if(busy||!active||!countyId||!addresses.length)return;
     const town=city.value.trim();
     if(!town){info.textContent="Enter the city or town recorded on these schedules first.";city.focus();return;}
-    busy=true; locate.disabled=true;city.disabled=true;report.replaceChildren();detail.hidden=true;
-    markers.clearLayers();byAddress.clear();
-    client ||= censusClient(container,life.signal);
-    const results=[], grouped=new Map();
-    let failed=false;
-    try {
-      for (const address of addresses){
-        if(!active) return;
-        const street=String(address.street || "").trim();
-        const number=String(address.house || address.number || address.houseNumber || "").trim();
-        const q=number+" "+street;
-        const cacheKey=[state,countyId,normalize(town),q.toLowerCase()].join("|");
-        let result = lookupCache.get(cacheKey);
-        if (!result && (!/^\d{1,6}(?:-\d{1,5})?[A-Za-z]?$/.test(number) || !street || /[?\[\]]/.test(street))) {
-          result={point:null,precision:"unlocated",status:"Incomplete or uncertain house number or street."};
-        }
-        if(!result && !failed) {
-          info.textContent="Looking up "+q+" · "+(results.length+1)+" of "+addresses.length;
-          const response=await client(q,town,state);
-          if(!active) return;
-          if (!Array.isArray(response.matches)) failed=true;
-          else {result=evaluate(response.matches,street,number,town,state,countyId);lookupCache.set(cacheKey,result);}
-        }
-        if (!result) result={point:null,precision:"unlocated",status:"Lookup unavailable. Retry when the Census address service responds."};
-        results.push({address,...result});
-        if (!result.point) continue;
-        const key=result.point.join(",");
-        if(!grouped.has(key)) grouped.set(key,[]);
-        grouped.get(key).push({address,...result});
+    currentRun=lookup(town).catch(()=>{if(active)info.textContent="Address lookup could not finish. Retry to use any saved matches.";return latestResults;});
+  }
+  async function lookup(town){
+    busy=true;locate.disabled=true;city.disabled=true;detail.hidden=true;
+    const boro=boroughs[countyId],knownBoro=boro&&boro.slice(1).some(n=>normalize(n)===normalize(town));
+    const mailing=knownBoro?boro[2]:town;
+    const items=addresses.map(address=>({address,street:String(address.street||"").trim(),number:String(address.house||address.number||address.houseNumber||"").trim()}));
+    const distinct=new Map(),results=new Map();
+    const cacheKey=k=>[state,countyId,normalize(mailing),k].join("|");
+    for(const item of items){
+      item.key=addressKey(item.street,item.number);
+      const a=item.address;
+      if(knownBoro&&a.verifiedLocation===true&&a.locationSource&&
+        (a.precision==="unlocated"&&!a.point || ["point","building","parcel","range"].includes(a.precision)&&
+        Array.isArray(a.point)&&a.point.length===2&&a.point.every(Number.isFinite))){
+        results.set(item.key,{point:a.point||null,precision:a.precision,status:a.locationNote||"Checked against the modern address source.",source:a.locationSource,
+          matchedAddress:a.matchedAddress||item.number+" "+item.street});
+        continue;
       }
-      for(const group of grouped.values()) {
-        const {point,address}=group[0];
-        const index=contexts.findIndex(x=>x.ed===address.ed);
-        const shared=new Set(group.map(x=>x.address.ed)).size>1;
-        const marker=L.circleMarker([point[1],point[0]],{radius:7,weight:2,color:"#fff",fillColor:shared?"#483d48":color[Math.max(0,index)%2],fillOpacity:0.95}).addTo(markers);
-        const popup=element("div");
-        popup.append(element("p",group[0].matchedAddress),element("p","Approximate position on a 2020 Census address range."));
-        for(const {address:a} of group){
-          const link=element("button","ED "+a.ed+" · View record");
-          link.type="button"; link.addEventListener("click",()=>onSelect?.(a));popup.append(link);
-          byAddress.set(a.id||a,marker);
-        }
-        marker.bindPopup(popup);
-        marker.bindTooltip(String(address.number || address.house || "")+" "+address.street);
-        if(group.length===1) marker.on("click",()=>onSelect?.(address));
+      if(!completeAddress(item.street,item.number)){
+        item.key="incomplete:"+String(item.address.id??items.indexOf(item));
+        results.set(item.key,{point:null,precision:"unlocated",status:"Incomplete or uncertain house number or street."});continue;
       }
-      if(grouped.size) fit([...grouped.values()].map(([r])=>[r.point[1],r.point[0]]));
-      for(const r of results){
-        const li=element("li");
-        const link=element("button",(r.address.house || r.address.number || "?")+" "+(r.address.street || "?")+" · "+r.address.ed);
-        link.type="button";link.addEventListener("click",()=>{select(r.address);onSelect?.(r.address);});
-        li.append(link,document.createTextNode(" "+r.status));report.append(li);
+      if(!distinct.has(item.key))distinct.set(item.key,item);
+      const saved=cachedMatch(cacheKey(item.key));if(saved)results.set(item.key,saved);
+    }
+    const current=()=>items.filter(item=>results.has(item.key)).map(({address,key})=>{
+      const r=results.get(key);
+      return {...r,address,outsideBlock:!!(r.point&&blockEvidence?.block&&!nearBlock(r.point,blockEvidence.block))};
+    });
+    let cityUnavailable=false,censusUnavailable=false;
+    try{
+      let pending=[...distinct.values()].filter(i=>!results.has(i.key));
+      if(knownBoro&&pending.length){
+        info.textContent="Matching "+pending.length+" distinct schedule addresses against NYC AddressPoint.";
+        try{
+          const exact=await matchNYC(pending,countyId,life.signal);
+          if(!active)return [];
+          for(const [k,r] of exact){results.set(k,r);saveMatch(cacheKey(k),r);}
+        }catch{if(!active)return [];cityUnavailable=true;}
+      }
+      latestResults=current();plot(latestResults);fitMatches(allPoints);onLocated?.(latestResults);
+      pending=[...distinct.values()].filter(i=>!results.has(i.key));
+      if(pending.length){
+        client ||= censusClient(container,life.signal);
+        let index=0,done=0;
+        const work=async()=>{
+          while(active&&!censusUnavailable&&index<pending.length){
+            const item=pending[index++];
+            info.textContent="Checking remaining addresses against 2020 Census ranges · "+done+" of "+pending.length+".";
+            const response=await client(item.number+" "+item.street,mailing,state);
+            if(!active)return;
+            if(!Array.isArray(response.matches)){censusUnavailable=true;return;}
+            const r=evaluate(response.matches,item.street,item.number,mailing,state,countyId);
+            results.set(item.key,r);if(!cityUnavailable)saveMatch(cacheKey(item.key),r);done++;
+          }
+        };
+        await Promise.all(Array.from({length:Math.min(3,pending.length)},work));
+      }
+      if(!active)return [];
+      for(const i of pending)if(!results.has(i.key))results.set(i.key,unavailable);
+      latestResults=current();plot(latestResults);fitMatches(allPoints);
+      report.replaceChildren();
+      for(const r of latestResults){
+        const li=element("li"),a=r.address,link=element("button",(a.house||a.number||"?")+" "+(a.street||"?")+" · "+a.ed);
+        link.type="button";link.addEventListener("click",()=>{select(a);onSelect?.(a);});
+        li.append(link,document.createTextNode(" "+r.status+(r.outsideBlock?" Outside the documented block.":"")));report.append(li);
       }
       detail.hidden=false;
-      info.textContent=results.filter(r=>r.point).length+" of "+results.length+" addresses matched a 2020 street range in "+town+". Positions are approximate."+(failed?" Some lookups could not be completed.":"");
-      onLocated?.(results);
-    } finally {if(active){busy=false;locate.disabled=false;city.disabled=false;}}
-  },{signal:life.signal});
-  return {destroy,select,showCandidate,clearCandidates};
+      const located=latestResults.filter(r=>r.point).length,outside=latestResults.filter(r=>r.outsideBlock).length;
+      info.textContent=located+" of "+items.length+" schedule addresses matched in "+town+". "+
+        (outside?outside+" matched outside the documented block; use Show all matched addresses to check them. ":"")+
+        (cityUnavailable||censusUnavailable?"Some reference lookups were unavailable. Retry to check them.":"");
+      onLocated?.(latestResults);
+      return latestResults;
+    }finally{if(active){busy=false;locate.disabled=false;city.disabled=false;locate.textContent="Locate addresses again";}}
+  }
+  form.addEventListener("submit",event=>{event.preventDefault();startLookup();},{signal:life.signal});
+  return {destroy,select,showCandidate,clearCandidates,async whenLocated(){await ready;return currentRun||latestResults;}};
 }

@@ -1,0 +1,2504 @@
+{
+  "title": "1940 Manhattan, enumeration districts 31-645A and 31-645B",
+  "state": "New York",
+  "county": "New York",
+  "year": 1940,
+  "eds": [
+    "31-645A",
+    "31-645B"
+  ],
+  "method": "The street and house-number columns were visually checked on all 52 original schedule images, including the supplementary sheets. Each entry identifies the line where the enumerator wrote a house number. Blank or continued cells do not create a new observation. Column 3 is a household visit number and is excluded. Modern street spellings are used in the entries. The original street name is preserved in streetReading when a single margin heading applies.",
+  "sources": [
+    {
+      "ed": "31-645A",
+      "naId": "133691706",
+      "title": "1940 population schedules, Manhattan, ED 31-645A",
+      "url": "https://catalog.archives.gov/id/133691706",
+      "roll": "T627-2638",
+      "firstFrame": 863,
+      "pages": 30
+    },
+    {
+      "ed": "31-645B",
+      "naId": "133691737",
+      "title": "1940 population schedules, Manhattan, ED 31-645B",
+      "url": "https://catalog.archives.gov/id/133691737",
+      "roll": "T627-2638",
+      "firstFrame": 893,
+      "pages": 22
+    }
+  ],
+  "verifiedPages": [
+    {
+      "ed": "31-645A",
+      "page": 1,
+      "sheet": "1A",
+      "complete": true,
+      "entries": [
+        {
+          "street": "Second Avenue",
+          "number": "162",
+          "line": "1",
+          "verifiedLocation": true,
+          "point": [
+            -73.98646263,
+            40.72990612
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 10175718).",
+          "matchedAddress": "162 Second Avenue, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=10175718"
+        },
+        {
+          "street": "Second Avenue",
+          "number": "166",
+          "line": "5",
+          "verifiedLocation": true,
+          "point": [
+            -73.98641199,
+            40.72997585
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008152).",
+          "matchedAddress": "166 Second Avenue, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008152"
+        }
+      ],
+      "streetReading": "Second Avenue"
+    },
+    {
+      "ed": "31-645A",
+      "page": 2,
+      "sheet": "1B",
+      "complete": true,
+      "entries": [],
+      "streetReading": "Second Avenue",
+      "note": "The street is written in the margin. No new house number is written in column 2 on this page."
+    },
+    {
+      "ed": "31-645A",
+      "page": 3,
+      "sheet": "2A",
+      "complete": true,
+      "entries": [],
+      "streetReading": "Second Avenue",
+      "note": "The street is written in the margin. No new house number is written in column 2 on this page."
+    },
+    {
+      "ed": "31-645A",
+      "page": 4,
+      "sheet": "2B",
+      "complete": true,
+      "entries": [],
+      "streetReading": "Second Avenue",
+      "note": "The street is written in the margin. No new house number is written in column 2 on this page."
+    },
+    {
+      "ed": "31-645A",
+      "page": 5,
+      "sheet": "3A",
+      "complete": true,
+      "entries": [],
+      "streetReading": "Second Avenue",
+      "note": "The street is written in the margin. No new house number is written in column 2 on this page."
+    },
+    {
+      "ed": "31-645A",
+      "page": 6,
+      "sheet": "3B",
+      "complete": true,
+      "entries": [
+        {
+          "street": "Second Avenue",
+          "number": "170",
+          "line": "56",
+          "verifiedLocation": true,
+          "point": [
+            -73.98625822,
+            40.73018755
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1060914).",
+          "matchedAddress": "170 Second Avenue, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1060914"
+        }
+      ],
+      "streetReading": "Second Avenue"
+    },
+    {
+      "ed": "31-645A",
+      "page": 7,
+      "sheet": "4A",
+      "complete": true,
+      "entries": [],
+      "streetReading": "Second Avenue",
+      "note": "The street is written in the margin. No new house number is written in column 2 on this page."
+    },
+    {
+      "ed": "31-645A",
+      "page": 8,
+      "sheet": "4B",
+      "complete": true,
+      "entries": [],
+      "streetReading": "Second Avenue",
+      "note": "The street is written in the margin. No new house number is written in column 2 on this page."
+    },
+    {
+      "ed": "31-645A",
+      "page": 9,
+      "sheet": "5A",
+      "complete": true,
+      "entries": [],
+      "streetReading": "Second Avenue",
+      "note": "The street is written in the margin. No new house number is written in column 2 on this page."
+    },
+    {
+      "ed": "31-645A",
+      "page": 10,
+      "sheet": "5B",
+      "complete": true,
+      "entries": [
+        {
+          "street": "East 11th Street",
+          "number": "304",
+          "line": "76",
+          "verifiedLocation": true,
+          "point": [
+            -73.98582887,
+            40.73004306
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008155).",
+          "matchedAddress": "304 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008155"
+        }
+      ],
+      "streetReading": "Second Avenue; East 11 Street"
+    },
+    {
+      "ed": "31-645A",
+      "page": 11,
+      "sheet": "6A",
+      "complete": true,
+      "entries": [
+        {
+          "street": "East 11th Street",
+          "number": "306",
+          "line": "39",
+          "verifiedLocation": true,
+          "point": [
+            -73.98572804,
+            40.73000068
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008156).",
+          "matchedAddress": "306 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008156"
+        }
+      ],
+      "streetReading": "East 11 Street"
+    },
+    {
+      "ed": "31-645A",
+      "page": 12,
+      "sheet": "6B",
+      "complete": true,
+      "entries": [],
+      "streetReading": "East 11 Street",
+      "note": "The street is written in the margin. No new house number is written in column 2 on this page."
+    },
+    {
+      "ed": "31-645A",
+      "page": 13,
+      "sheet": "7A",
+      "complete": true,
+      "entries": [
+        {
+          "street": "East 11th Street",
+          "number": "314",
+          "line": "4",
+          "verifiedLocation": true,
+          "point": [
+            -73.98550983,
+            40.72991522
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008158).",
+          "matchedAddress": "314 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008158"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "316",
+          "line": "17",
+          "verifiedLocation": true,
+          "point": [
+            -73.98544986,
+            40.72988984
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008159).",
+          "matchedAddress": "316 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008159"
+        }
+      ],
+      "streetReading": "East 11 Street"
+    },
+    {
+      "ed": "31-645A",
+      "page": 14,
+      "sheet": "7B",
+      "complete": true,
+      "entries": [
+        {
+          "street": "East 11th Street",
+          "number": "318",
+          "line": "52",
+          "verifiedLocation": true,
+          "point": [
+            -73.98537152,
+            40.7298567
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008160).",
+          "matchedAddress": "318 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008160"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "320",
+          "line": "64",
+          "verifiedLocation": true,
+          "point": [
+            -73.98529356,
+            40.72982371
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008161).",
+          "matchedAddress": "320 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008161"
+        }
+      ],
+      "streetReading": "East 11 Street"
+    },
+    {
+      "ed": "31-645A",
+      "page": 15,
+      "sheet": "8A",
+      "complete": true,
+      "entries": [
+        {
+          "street": "East 11th Street",
+          "number": "322",
+          "line": "20",
+          "note": "Street carried from the adjacent main sheets.",
+          "verifiedLocation": true,
+          "point": [
+            -73.98521483,
+            40.72979041
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008162).",
+          "matchedAddress": "322 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008162"
+        }
+      ]
+    },
+    {
+      "ed": "31-645A",
+      "page": 16,
+      "sheet": "8B",
+      "complete": true,
+      "entries": [
+        {
+          "street": "East 11th Street",
+          "number": "326",
+          "line": "78",
+          "note": "Street carried from the adjacent main sheets.",
+          "verifiedLocation": true,
+          "point": [
+            -73.98505154,
+            40.72972678
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008164).",
+          "matchedAddress": "326 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008164"
+        }
+      ]
+    },
+    {
+      "ed": "31-645A",
+      "page": 17,
+      "sheet": "9A",
+      "complete": true,
+      "entries": [],
+      "streetReading": "East 11 Street",
+      "note": "The street is written in the margin. No new house number is written in column 2 on this page."
+    },
+    {
+      "ed": "31-645A",
+      "page": 18,
+      "sheet": "9B",
+      "complete": true,
+      "entries": [
+        {
+          "street": "East 11th Street",
+          "number": "328",
+          "line": "43",
+          "verifiedLocation": true,
+          "point": [
+            -73.98497272,
+            40.72969343
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008165).",
+          "matchedAddress": "328 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008165"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "330",
+          "line": "80",
+          "verifiedLocation": true,
+          "point": [
+            -73.98489431,
+            40.72966025
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008166).",
+          "matchedAddress": "330 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008166"
+        }
+      ],
+      "streetReading": "East 11 Street"
+    },
+    {
+      "ed": "31-645A",
+      "page": 19,
+      "sheet": "10A",
+      "complete": true,
+      "entries": [
+        {
+          "street": "East 11th Street",
+          "number": "332",
+          "line": "31",
+          "verifiedLocation": true,
+          "point": [
+            -73.98481569,
+            40.729627
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008167).",
+          "matchedAddress": "332 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008167"
+        }
+      ],
+      "streetReading": "East 11 Street"
+    },
+    {
+      "ed": "31-645A",
+      "page": 20,
+      "sheet": "10B",
+      "complete": true,
+      "entries": [
+        {
+          "street": "East 11th Street",
+          "number": "334",
+          "line": "76",
+          "verifiedLocation": true,
+          "point": [
+            -73.98473747,
+            40.72959391
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008168).",
+          "matchedAddress": "334 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008168"
+        }
+      ],
+      "streetReading": "East 11 Street"
+    },
+    {
+      "ed": "31-645A",
+      "page": 21,
+      "sheet": "11A",
+      "complete": true,
+      "entries": [
+        {
+          "street": "East 11th Street",
+          "number": "338",
+          "line": "39",
+          "verifiedLocation": true,
+          "point": [
+            -73.98465965,
+            40.72956098
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008169).",
+          "matchedAddress": "338 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008169"
+        }
+      ],
+      "streetReading": "East 11 Street"
+    },
+    {
+      "ed": "31-645A",
+      "page": 22,
+      "sheet": "11B",
+      "complete": true,
+      "entries": [
+        {
+          "street": "East 11th Street",
+          "number": "340",
+          "line": "52",
+          "verifiedLocation": true,
+          "point": [
+            -73.98457996,
+            40.72952727
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008170).",
+          "matchedAddress": "340 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008170"
+        }
+      ],
+      "streetReading": "East 11 Street"
+    },
+    {
+      "ed": "31-645A",
+      "page": 23,
+      "sheet": "12A",
+      "complete": true,
+      "entries": [
+        {
+          "street": "East 11th Street",
+          "number": "342",
+          "line": "9",
+          "verifiedLocation": true,
+          "point": [
+            -73.9844835,
+            40.72948645
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008171).",
+          "matchedAddress": "342 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008171"
+        }
+      ],
+      "streetReading": "East 11 Street"
+    },
+    {
+      "ed": "31-645A",
+      "page": 24,
+      "sheet": "12B",
+      "complete": true,
+      "entries": [
+        {
+          "street": "East 11th Street",
+          "number": "344",
+          "line": "41",
+          "verifiedLocation": true,
+          "point": [
+            -73.98438002,
+            40.72943404
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008173).",
+          "matchedAddress": "344 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008173"
+        }
+      ],
+      "streetReading": "East 11 Street"
+    },
+    {
+      "ed": "31-645A",
+      "page": 25,
+      "sheet": "61A",
+      "complete": true,
+      "entries": [
+        {
+          "street": "Second Avenue",
+          "number": "166",
+          "line": "1",
+          "verifiedLocation": true,
+          "point": [
+            -73.98641199,
+            40.72997585
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008152).",
+          "matchedAddress": "166 Second Avenue, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008152"
+        }
+      ],
+      "streetReading": "Second Avenue"
+    },
+    {
+      "ed": "31-645A",
+      "page": 26,
+      "sheet": "61B",
+      "complete": true,
+      "entries": [
+        {
+          "street": "Second Avenue",
+          "number": "166",
+          "line": "42",
+          "verifiedLocation": true,
+          "point": [
+            -73.98641199,
+            40.72997585
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008152).",
+          "matchedAddress": "166 Second Avenue, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008152"
+        },
+        {
+          "street": "Second Avenue",
+          "number": "170",
+          "line": "60",
+          "verifiedLocation": true,
+          "point": [
+            -73.98625822,
+            40.73018755
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1060914).",
+          "matchedAddress": "170 Second Avenue, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1060914"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "304",
+          "line": "62",
+          "verifiedLocation": true,
+          "point": [
+            -73.98582887,
+            40.73004306
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008155).",
+          "matchedAddress": "304 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008155"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "304",
+          "line": "65",
+          "verifiedLocation": true,
+          "point": [
+            -73.98582887,
+            40.73004306
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008155).",
+          "matchedAddress": "304 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008155"
+        },
+        {
+          "street": "Second Avenue",
+          "number": "166",
+          "line": "66",
+          "verifiedLocation": true,
+          "point": [
+            -73.98641199,
+            40.72997585
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008152).",
+          "matchedAddress": "166 Second Avenue, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008152"
+        },
+        {
+          "street": "Second Avenue",
+          "number": "170",
+          "line": "72",
+          "verifiedLocation": true,
+          "point": [
+            -73.98625822,
+            40.73018755
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1060914).",
+          "matchedAddress": "170 Second Avenue, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1060914"
+        }
+      ]
+    },
+    {
+      "ed": "31-645A",
+      "page": 27,
+      "sheet": "62A",
+      "complete": true,
+      "entries": [
+        {
+          "street": "Second Avenue",
+          "number": "170",
+          "line": "2",
+          "verifiedLocation": true,
+          "point": [
+            -73.98625822,
+            40.73018755
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1060914).",
+          "matchedAddress": "170 Second Avenue, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1060914"
+        },
+        {
+          "street": "Second Avenue",
+          "number": "166",
+          "line": "5",
+          "verifiedLocation": true,
+          "point": [
+            -73.98641199,
+            40.72997585
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008152).",
+          "matchedAddress": "166 Second Avenue, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008152"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "306",
+          "line": "6",
+          "verifiedLocation": true,
+          "point": [
+            -73.98572804,
+            40.73000068
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008156).",
+          "matchedAddress": "306 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008156"
+        },
+        {
+          "street": "Second Avenue",
+          "number": "166",
+          "line": "10",
+          "verifiedLocation": true,
+          "point": [
+            -73.98641199,
+            40.72997585
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008152).",
+          "matchedAddress": "166 Second Avenue, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008152"
+        },
+        {
+          "street": "Second Avenue",
+          "number": "170",
+          "line": "12",
+          "verifiedLocation": true,
+          "point": [
+            -73.98625822,
+            40.73018755
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1060914).",
+          "matchedAddress": "170 Second Avenue, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1060914"
+        },
+        {
+          "street": "Second Avenue",
+          "number": "170",
+          "line": "17",
+          "verifiedLocation": true,
+          "point": [
+            -73.98625822,
+            40.73018755
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1060914).",
+          "matchedAddress": "170 Second Avenue, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1060914"
+        },
+        {
+          "street": "Second Avenue",
+          "number": "170",
+          "line": "20",
+          "verifiedLocation": true,
+          "point": [
+            -73.98625822,
+            40.73018755
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1060914).",
+          "matchedAddress": "170 Second Avenue, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1060914"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "306",
+          "line": "21",
+          "verifiedLocation": true,
+          "point": [
+            -73.98572804,
+            40.73000068
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008156).",
+          "matchedAddress": "306 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008156"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "306",
+          "line": "22",
+          "verifiedLocation": true,
+          "point": [
+            -73.98572804,
+            40.73000068
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008156).",
+          "matchedAddress": "306 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008156"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "304",
+          "line": "23",
+          "verifiedLocation": true,
+          "point": [
+            -73.98582887,
+            40.73004306
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008155).",
+          "matchedAddress": "304 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008155"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "314",
+          "line": "24",
+          "verifiedLocation": true,
+          "point": [
+            -73.98550983,
+            40.72991522
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008158).",
+          "matchedAddress": "314 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008158"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "316",
+          "line": "27",
+          "verifiedLocation": true,
+          "point": [
+            -73.98544986,
+            40.72988984
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008159).",
+          "matchedAddress": "316 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008159"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "318",
+          "line": "30",
+          "verifiedLocation": true,
+          "point": [
+            -73.98537152,
+            40.7298567
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008160).",
+          "matchedAddress": "318 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008160"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "318",
+          "line": "31",
+          "verifiedLocation": true,
+          "point": [
+            -73.98537152,
+            40.7298567
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008160).",
+          "matchedAddress": "318 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008160"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "318",
+          "line": "35",
+          "verifiedLocation": true,
+          "point": [
+            -73.98537152,
+            40.7298567
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008160).",
+          "matchedAddress": "318 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008160"
+        },
+        {
+          "street": "Second Avenue",
+          "number": "166",
+          "line": "37",
+          "verifiedLocation": true,
+          "point": [
+            -73.98641199,
+            40.72997585
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008152).",
+          "matchedAddress": "166 Second Avenue, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008152"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "304",
+          "line": "38",
+          "verifiedLocation": true,
+          "point": [
+            -73.98582887,
+            40.73004306
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008155).",
+          "matchedAddress": "304 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008155"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "306",
+          "line": "40",
+          "verifiedLocation": true,
+          "point": [
+            -73.98572804,
+            40.73000068
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008156).",
+          "matchedAddress": "306 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008156"
+        }
+      ]
+    },
+    {
+      "ed": "31-645A",
+      "page": 28,
+      "sheet": "62B",
+      "complete": true,
+      "entries": [
+        {
+          "street": "East 11th Street",
+          "number": "318",
+          "line": "41",
+          "verifiedLocation": true,
+          "point": [
+            -73.98537152,
+            40.7298567
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008160).",
+          "matchedAddress": "318 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008160"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "330",
+          "line": "44",
+          "verifiedLocation": true,
+          "point": [
+            -73.98489431,
+            40.72966025
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008166).",
+          "matchedAddress": "330 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008166"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "330",
+          "line": "46",
+          "verifiedLocation": true,
+          "point": [
+            -73.98489431,
+            40.72966025
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008166).",
+          "matchedAddress": "330 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008166"
+        },
+        {
+          "street": "Second Avenue",
+          "number": "166",
+          "line": "50",
+          "verifiedLocation": true,
+          "point": [
+            -73.98641199,
+            40.72997585
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008152).",
+          "matchedAddress": "166 Second Avenue, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008152"
+        },
+        {
+          "street": "Second Avenue",
+          "number": "166",
+          "line": "51",
+          "verifiedLocation": true,
+          "point": [
+            -73.98641199,
+            40.72997585
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008152).",
+          "matchedAddress": "166 Second Avenue, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008152"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "342",
+          "line": "53",
+          "verifiedLocation": true,
+          "point": [
+            -73.9844835,
+            40.72948645
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008171).",
+          "matchedAddress": "342 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008171"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "316",
+          "line": "57",
+          "verifiedLocation": true,
+          "point": [
+            -73.98544986,
+            40.72988984
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008159).",
+          "matchedAddress": "316 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008159"
+        },
+        {
+          "street": "Second Avenue",
+          "number": "166",
+          "line": "59",
+          "verifiedLocation": true,
+          "point": [
+            -73.98641199,
+            40.72997585
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008152).",
+          "matchedAddress": "166 Second Avenue, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008152"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "328",
+          "line": "60",
+          "verifiedLocation": true,
+          "point": [
+            -73.98497272,
+            40.72969343
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008165).",
+          "matchedAddress": "328 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008165"
+        },
+        {
+          "street": "Second Avenue",
+          "number": "166",
+          "line": "63",
+          "verifiedLocation": true,
+          "point": [
+            -73.98641199,
+            40.72997585
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008152).",
+          "matchedAddress": "166 Second Avenue, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008152"
+        },
+        {
+          "street": "Second Avenue",
+          "number": "166",
+          "line": "64",
+          "verifiedLocation": true,
+          "point": [
+            -73.98641199,
+            40.72997585
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008152).",
+          "matchedAddress": "166 Second Avenue, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008152"
+        },
+        {
+          "street": "Second Avenue",
+          "number": "166",
+          "line": "65",
+          "verifiedLocation": true,
+          "point": [
+            -73.98641199,
+            40.72997585
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008152).",
+          "matchedAddress": "166 Second Avenue, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008152"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "318",
+          "line": "67",
+          "verifiedLocation": true,
+          "point": [
+            -73.98537152,
+            40.7298567
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008160).",
+          "matchedAddress": "318 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008160"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "318",
+          "line": "71",
+          "verifiedLocation": true,
+          "point": [
+            -73.98537152,
+            40.7298567
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008160).",
+          "matchedAddress": "318 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008160"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "306",
+          "line": "77",
+          "verifiedLocation": true,
+          "point": [
+            -73.98572804,
+            40.73000068
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008156).",
+          "matchedAddress": "306 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008156"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "316",
+          "line": "79",
+          "verifiedLocation": true,
+          "point": [
+            -73.98544986,
+            40.72988984
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008159).",
+          "matchedAddress": "316 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008159"
+        }
+      ]
+    },
+    {
+      "ed": "31-645A",
+      "page": 29,
+      "sheet": "63A",
+      "complete": true,
+      "entries": [
+        {
+          "street": "East 11th Street",
+          "number": "316",
+          "line": "3",
+          "note": "The house number is written on this supplemental sheet. The street is assigned from the other sheets in this ED because its street column is blank.",
+          "verifiedLocation": true,
+          "point": [
+            -73.98544986,
+            40.72988984
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008159).",
+          "matchedAddress": "316 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008159"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "318",
+          "line": "8",
+          "note": "The house number is written on this supplemental sheet. The street is assigned from the other sheets in this ED because its street column is blank.",
+          "verifiedLocation": true,
+          "point": [
+            -73.98537152,
+            40.7298567
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008160).",
+          "matchedAddress": "318 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008160"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "318",
+          "line": "11",
+          "note": "The house number is written on this supplemental sheet. The street is assigned from the other sheets in this ED because its street column is blank.",
+          "verifiedLocation": true,
+          "point": [
+            -73.98537152,
+            40.7298567
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008160).",
+          "matchedAddress": "318 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008160"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "340",
+          "line": "12",
+          "note": "The house number is written on this supplemental sheet. The street is assigned from the other sheets in this ED because its street column is blank.",
+          "verifiedLocation": true,
+          "point": [
+            -73.98457996,
+            40.72952727
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008170).",
+          "matchedAddress": "340 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008170"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "338",
+          "line": "16",
+          "note": "The house number is written on this supplemental sheet. The street is assigned from the other sheets in this ED because its street column is blank.",
+          "verifiedLocation": true,
+          "point": [
+            -73.98465965,
+            40.72956098
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008169).",
+          "matchedAddress": "338 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008169"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "338",
+          "line": "18",
+          "note": "The house number is written on this supplemental sheet. The street is assigned from the other sheets in this ED because its street column is blank.",
+          "verifiedLocation": true,
+          "point": [
+            -73.98465965,
+            40.72956098
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008169).",
+          "matchedAddress": "338 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008169"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "338",
+          "line": "19",
+          "note": "The house number is written on this supplemental sheet. The street is assigned from the other sheets in this ED because its street column is blank.",
+          "verifiedLocation": true,
+          "point": [
+            -73.98465965,
+            40.72956098
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008169).",
+          "matchedAddress": "338 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008169"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "326",
+          "line": "22",
+          "note": "The house number is written on this supplemental sheet. The street is assigned from the other sheets in this ED because its street column is blank.",
+          "verifiedLocation": true,
+          "point": [
+            -73.98505154,
+            40.72972678
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008164).",
+          "matchedAddress": "326 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008164"
+        },
+        {
+          "street": "Second Avenue",
+          "number": "170",
+          "line": "23",
+          "note": "The house number is written on this supplemental sheet. The street is assigned from the other sheets in this ED because its street column is blank.",
+          "verifiedLocation": true,
+          "point": [
+            -73.98625822,
+            40.73018755
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1060914).",
+          "matchedAddress": "170 Second Avenue, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1060914"
+        },
+        {
+          "street": "Second Avenue",
+          "number": "166",
+          "line": "28",
+          "note": "The house number is written on this supplemental sheet. The street is assigned from the other sheets in this ED because its street column is blank.",
+          "verifiedLocation": true,
+          "point": [
+            -73.98641199,
+            40.72997585
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008152).",
+          "matchedAddress": "166 Second Avenue, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008152"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "304",
+          "line": "30",
+          "note": "The house number is written on this supplemental sheet. The street is assigned from the other sheets in this ED because its street column is blank.",
+          "verifiedLocation": true,
+          "point": [
+            -73.98582887,
+            40.73004306
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008155).",
+          "matchedAddress": "304 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008155"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "326",
+          "line": "32",
+          "note": "The house number is written on this supplemental sheet. The street is assigned from the other sheets in this ED because its street column is blank.",
+          "verifiedLocation": true,
+          "point": [
+            -73.98505154,
+            40.72972678
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008164).",
+          "matchedAddress": "326 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008164"
+        },
+        {
+          "street": "Second Avenue",
+          "number": "166",
+          "line": "36",
+          "note": "The house number is written on this supplemental sheet. The street is assigned from the other sheets in this ED because its street column is blank.",
+          "verifiedLocation": true,
+          "point": [
+            -73.98641199,
+            40.72997585
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008152).",
+          "matchedAddress": "166 Second Avenue, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008152"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "338",
+          "line": "38",
+          "note": "The house number is written on this supplemental sheet. The street is assigned from the other sheets in this ED because its street column is blank.",
+          "verifiedLocation": true,
+          "point": [
+            -73.98465965,
+            40.72956098
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008169).",
+          "matchedAddress": "338 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008169"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "338",
+          "line": "39",
+          "note": "The house number is written on this supplemental sheet. The street is assigned from the other sheets in this ED because its street column is blank.",
+          "verifiedLocation": true,
+          "point": [
+            -73.98465965,
+            40.72956098
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008169).",
+          "matchedAddress": "338 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008169"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "338",
+          "line": "40",
+          "note": "The house number is written on this supplemental sheet. The street is assigned from the other sheets in this ED because its street column is blank.",
+          "verifiedLocation": true,
+          "point": [
+            -73.98465965,
+            40.72956098
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008169).",
+          "matchedAddress": "338 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008169"
+        }
+      ]
+    },
+    {
+      "ed": "31-645A",
+      "page": 30,
+      "sheet": "63B",
+      "complete": true,
+      "entries": [
+        {
+          "street": "East 11th Street",
+          "number": "338",
+          "line": "41",
+          "verifiedLocation": true,
+          "point": [
+            -73.98465965,
+            40.72956098
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008169).",
+          "matchedAddress": "338 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008169"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "318",
+          "line": "43",
+          "verifiedLocation": true,
+          "point": [
+            -73.98537152,
+            40.7298567
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008160).",
+          "matchedAddress": "318 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008160"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "322",
+          "line": "44",
+          "verifiedLocation": true,
+          "point": [
+            -73.98521483,
+            40.72979041
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008162).",
+          "matchedAddress": "322 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008162"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "322",
+          "line": "45",
+          "verifiedLocation": true,
+          "point": [
+            -73.98521483,
+            40.72979041
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008162).",
+          "matchedAddress": "322 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008162"
+        },
+        {
+          "street": "Second Avenue",
+          "number": "166",
+          "line": "46",
+          "verifiedLocation": true,
+          "point": [
+            -73.98641199,
+            40.72997585
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008152).",
+          "matchedAddress": "166 Second Avenue, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008152"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "334",
+          "line": "47",
+          "verifiedLocation": true,
+          "point": [
+            -73.98473747,
+            40.72959391
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008168).",
+          "matchedAddress": "334 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008168"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "336",
+          "line": "49",
+          "verifiedLocation": true,
+          "point": null,
+          "precision": "unlocated",
+          "locationNote": "Written on sheet 63B, line 49. NYC AddressPoint and the modern Property Address Directory have 334 and 338 East 11th Street here. Neither lists 336 on this block. The historical entrance remains unlocated.",
+          "locationSource": "https://data.cityofnewyork.us/City-Government/Property-Address-Directory/bc8t-ecyu"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "314",
+          "line": "61",
+          "verifiedLocation": true,
+          "point": [
+            -73.98550983,
+            40.72991522
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008158).",
+          "matchedAddress": "314 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008158"
+        },
+        {
+          "street": "East 11th Street",
+          "number": "318",
+          "line": "63",
+          "verifiedLocation": true,
+          "point": [
+            -73.98537152,
+            40.7298567
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008160).",
+          "matchedAddress": "318 East 11th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008160"
+        }
+      ]
+    },
+    {
+      "ed": "31-645B",
+      "page": 1,
+      "sheet": "1A",
+      "complete": true,
+      "entries": [
+        {
+          "street": "East 10th Street",
+          "number": "201",
+          "line": "1",
+          "rowBox": [0.077202, 0.210507, 0.055323, 0.203055],
+          "rowBoxNote": "Original frame 00893 (7176 × 5368): column 2 shows 201 on line 1. This crop also covers the vertical East 10 Street inscription across several rows in column 1. Rotate clockwise 90° to read the street.",
+          "verifiedLocation": true,
+          "point": [
+            -73.98644854,
+            40.72973618
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008151).",
+          "matchedAddress": "201 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008151"
+        }
+      ],
+      "streetReading": "East 10 Street"
+    },
+    {
+      "ed": "31-645B",
+      "page": 2,
+      "sheet": "1B",
+      "complete": true,
+      "entries": [
+        {
+          "street": "East 10th Street",
+          "number": "205",
+          "line": "62",
+          "verifiedLocation": true,
+          "point": [
+            -73.98619385,
+            40.72963439
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008196).",
+          "matchedAddress": "205 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008196"
+        }
+      ],
+      "streetReading": "East 10 Street"
+    },
+    {
+      "ed": "31-645B",
+      "page": 3,
+      "sheet": "2A",
+      "complete": true,
+      "entries": [],
+      "streetReading": "East 10 Street",
+      "note": "The street is written in the margin. No new house number is written in column 2 on this page."
+    },
+    {
+      "ed": "31-645B",
+      "page": 4,
+      "sheet": "2B",
+      "complete": true,
+      "entries": [
+        {
+          "street": "East 10th Street",
+          "number": "209",
+          "line": "42",
+          "verifiedLocation": true,
+          "point": [
+            -73.98608347,
+            40.7295877
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008195).",
+          "matchedAddress": "209 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008195"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "211",
+          "line": "70",
+          "verifiedLocation": true,
+          "point": [
+            -73.98600516,
+            40.72955457
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008194).",
+          "matchedAddress": "211 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008194"
+        }
+      ],
+      "streetReading": "East 10 Street"
+    },
+    {
+      "ed": "31-645B",
+      "page": 5,
+      "sheet": "3A",
+      "complete": true,
+      "entries": [],
+      "streetReading": "East 10 Street",
+      "note": "The street is written in the margin. No new house number is written in column 2 on this page."
+    },
+    {
+      "ed": "31-645B",
+      "page": 6,
+      "sheet": "3B",
+      "complete": true,
+      "entries": [
+        {
+          "street": "East 10th Street",
+          "number": "213",
+          "line": "66",
+          "verifiedLocation": true,
+          "point": [
+            -73.98593126,
+            40.72951515
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008193).",
+          "matchedAddress": "213 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008193"
+        }
+      ],
+      "streetReading": "East 10 Street"
+    },
+    {
+      "ed": "31-645B",
+      "page": 7,
+      "sheet": "4A",
+      "complete": true,
+      "entries": [
+        {
+          "street": "East 10th Street",
+          "number": "215",
+          "line": "20",
+          "verifiedLocation": true,
+          "point": [
+            -73.98585254,
+            40.72948185
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008192).",
+          "matchedAddress": "215 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008192"
+        }
+      ],
+      "streetReading": "East 10 Street"
+    },
+    {
+      "ed": "31-645B",
+      "page": 8,
+      "sheet": "4B",
+      "complete": true,
+      "entries": [
+        {
+          "street": "East 10th Street",
+          "number": "217",
+          "line": "67",
+          "verifiedLocation": true,
+          "point": [
+            -73.98577395,
+            40.7294486
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008191).",
+          "matchedAddress": "217 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008191"
+        }
+      ],
+      "streetReading": "East 10 Street"
+    },
+    {
+      "ed": "31-645B",
+      "page": 9,
+      "sheet": "5A",
+      "complete": true,
+      "entries": [
+        {
+          "street": "East 10th Street",
+          "number": "219",
+          "line": "35",
+          "verifiedLocation": true,
+          "point": [
+            -73.98568804,
+            40.72942264
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008190).",
+          "matchedAddress": "219 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008190"
+        }
+      ],
+      "streetReading": "East 10 Street"
+    },
+    {
+      "ed": "31-645B",
+      "page": 10,
+      "sheet": "5B",
+      "complete": true,
+      "entries": [
+        {
+          "street": "East 10th Street",
+          "number": "221",
+          "line": "67",
+          "verifiedLocation": true,
+          "point": [
+            -73.98560987,
+            40.72938957
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008189).",
+          "matchedAddress": "221 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008189"
+        }
+      ],
+      "streetReading": "East 10 Street"
+    },
+    {
+      "ed": "31-645B",
+      "page": 11,
+      "sheet": "6A",
+      "complete": true,
+      "entries": [],
+      "streetReading": "East 10 Street",
+      "note": "The street is written in the margin. No new house number is written in column 2 on this page."
+    },
+    {
+      "ed": "31-645B",
+      "page": 12,
+      "sheet": "6B",
+      "complete": true,
+      "entries": [
+        {
+          "street": "East 10th Street",
+          "number": "223",
+          "line": "52",
+          "verifiedLocation": true,
+          "point": [
+            -73.98552983,
+            40.7293557
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008188).",
+          "matchedAddress": "223 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008188"
+        }
+      ],
+      "streetReading": "East 10 Street"
+    },
+    {
+      "ed": "31-645B",
+      "page": 13,
+      "sheet": "7A",
+      "complete": true,
+      "entries": [
+        {
+          "street": "East 10th Street",
+          "number": "225",
+          "line": "27",
+          "verifiedLocation": true,
+          "point": [
+            -73.98541188,
+            40.72930581
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008187).",
+          "matchedAddress": "225 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008187"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "227",
+          "line": "34",
+          "verifiedLocation": true,
+          "point": [
+            -73.98532076,
+            40.72943024
+          ],
+          "precision": "parcel",
+          "locationNote": "The NYC Property Address Directory lists 225–227 East 10th Street on Manhattan block 452, lot 44. The marker is inside that modern MapPLUTO tax lot. The individual entrance is unverified.",
+          "matchedAddress": "225–227 East 10th Street, Manhattan tax block 452, lot 44",
+          "locationSource": "https://data.cityofnewyork.us/City-Government/Property-Address-Directory/bc8t-ecyu",
+          "geometrySource": "https://a841-dotweb01.nyc.gov/arcgis/rest/services/GAZETTEER/MapPLUTO/MapServer/0/query?where=BBL%3D1004520044&outFields=BBL%2CBlock%2CLot%2CAddress%2CVersion&outSR=4326&f=geojson"
+        }
+      ],
+      "streetReading": "East 10 Street"
+    },
+    {
+      "ed": "31-645B",
+      "page": 14,
+      "sheet": "7B",
+      "complete": true,
+      "entries": [
+        {
+          "street": "East 10th Street",
+          "number": "229",
+          "line": "42",
+          "verifiedLocation": true,
+          "point": [
+            -73.98529459,
+            40.72925619
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008186).",
+          "matchedAddress": "229 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008186"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "231",
+          "line": "70",
+          "verifiedLocation": true,
+          "point": [
+            -73.98521561,
+            40.72922278
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008185).",
+          "matchedAddress": "231 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008185"
+        }
+      ],
+      "streetReading": "East 10 Street"
+    },
+    {
+      "ed": "31-645B",
+      "page": 15,
+      "sheet": "8A",
+      "complete": true,
+      "entries": [
+        {
+          "street": "East 10th Street",
+          "number": "233",
+          "line": "21",
+          "verifiedLocation": true,
+          "point": [
+            -73.98509606,
+            40.7291722
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008184).",
+          "matchedAddress": "233 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008184"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "237",
+          "line": "33",
+          "verifiedLocation": true,
+          "point": [
+            -73.98497735,
+            40.72912197
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008183).",
+          "matchedAddress": "237 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008183"
+        }
+      ],
+      "streetReading": "East 10 Street"
+    },
+    {
+      "ed": "31-645B",
+      "page": 16,
+      "sheet": "8B",
+      "complete": true,
+      "entries": [],
+      "streetReading": "East 10 Street",
+      "note": "The street is written in the margin. No new house number is written in column 2 on this page."
+    },
+    {
+      "ed": "31-645B",
+      "page": 17,
+      "sheet": "9A",
+      "complete": true,
+      "entries": [
+        {
+          "street": "First Avenue",
+          "number": "173",
+          "line": "21",
+          "verifiedLocation": true,
+          "point": [
+            -73.98433511,
+            40.72925354
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008175).",
+          "matchedAddress": "173 First Avenue, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008175"
+        }
+      ],
+      "streetReading": "East 10 Street; First Avenue"
+    },
+    {
+      "ed": "31-645B",
+      "page": 18,
+      "sheet": "9B",
+      "complete": true,
+      "entries": [],
+      "note": "The location columns are blank on sheet 9B."
+    },
+    {
+      "ed": "31-645B",
+      "page": 19,
+      "sheet": "61A",
+      "complete": true,
+      "entries": [
+        {
+          "street": "East 10th Street",
+          "number": "213",
+          "line": "1",
+          "verifiedLocation": true,
+          "point": [
+            -73.98593126,
+            40.72951515
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008193).",
+          "matchedAddress": "213 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008193"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "215",
+          "line": "2",
+          "verifiedLocation": true,
+          "point": [
+            -73.98585254,
+            40.72948185
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008192).",
+          "matchedAddress": "215 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008192"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "213",
+          "line": "8",
+          "verifiedLocation": true,
+          "point": [
+            -73.98593126,
+            40.72951515
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008193).",
+          "matchedAddress": "213 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008193"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "209",
+          "line": "9",
+          "verifiedLocation": true,
+          "point": [
+            -73.98608347,
+            40.7295877
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008195).",
+          "matchedAddress": "209 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008195"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "213",
+          "line": "10",
+          "verifiedLocation": true,
+          "point": [
+            -73.98593126,
+            40.72951515
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008193).",
+          "matchedAddress": "213 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008193"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "209",
+          "line": "12",
+          "verifiedLocation": true,
+          "point": [
+            -73.98608347,
+            40.7295877
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008195).",
+          "matchedAddress": "209 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008195"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "205",
+          "line": "16",
+          "verifiedLocation": true,
+          "point": [
+            -73.98619385,
+            40.72963439
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008196).",
+          "matchedAddress": "205 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008196"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "213",
+          "line": "28",
+          "verifiedLocation": true,
+          "point": [
+            -73.98593126,
+            40.72951515
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008193).",
+          "matchedAddress": "213 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008193"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "205",
+          "line": "32",
+          "verifiedLocation": true,
+          "point": [
+            -73.98619385,
+            40.72963439
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008196).",
+          "matchedAddress": "205 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008196"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "217",
+          "line": "37",
+          "verifiedLocation": true,
+          "point": [
+            -73.98577395,
+            40.7294486
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008191).",
+          "matchedAddress": "217 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008191"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "223",
+          "line": "40",
+          "verifiedLocation": true,
+          "point": [
+            -73.98552983,
+            40.7293557
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008188).",
+          "matchedAddress": "223 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008188"
+        }
+      ],
+      "streetReading": "East 10 Street"
+    },
+    {
+      "ed": "31-645B",
+      "page": 20,
+      "sheet": "61B",
+      "complete": true,
+      "entries": [
+        {
+          "street": "East 10th Street",
+          "number": "205",
+          "line": "41",
+          "verifiedLocation": true,
+          "point": [
+            -73.98619385,
+            40.72963439
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008196).",
+          "matchedAddress": "205 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008196"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "213",
+          "line": "44",
+          "verifiedLocation": true,
+          "point": [
+            -73.98593126,
+            40.72951515
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008193).",
+          "matchedAddress": "213 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008193"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "225",
+          "line": "46",
+          "verifiedLocation": true,
+          "point": [
+            -73.98541188,
+            40.72930581
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008187).",
+          "matchedAddress": "225 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008187"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "229",
+          "line": "50",
+          "verifiedLocation": true,
+          "point": [
+            -73.98529459,
+            40.72925619
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008186).",
+          "matchedAddress": "229 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008186"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "231",
+          "line": "52",
+          "verifiedLocation": true,
+          "point": [
+            -73.98521561,
+            40.72922278
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008185).",
+          "matchedAddress": "231 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008185"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "215",
+          "line": "54",
+          "verifiedLocation": true,
+          "point": [
+            -73.98585254,
+            40.72948185
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008192).",
+          "matchedAddress": "215 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008192"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "225",
+          "line": "57",
+          "verifiedLocation": true,
+          "point": [
+            -73.98541188,
+            40.72930581
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008187).",
+          "matchedAddress": "225 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008187"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "233",
+          "line": "60",
+          "verifiedLocation": true,
+          "point": [
+            -73.98509606,
+            40.7291722
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008184).",
+          "matchedAddress": "233 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008184"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "231",
+          "line": "61",
+          "verifiedLocation": true,
+          "point": [
+            -73.98521561,
+            40.72922278
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008185).",
+          "matchedAddress": "231 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008185"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "205",
+          "line": "62",
+          "verifiedLocation": true,
+          "point": [
+            -73.98619385,
+            40.72963439
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008196).",
+          "matchedAddress": "205 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008196"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "219",
+          "line": "67",
+          "verifiedLocation": true,
+          "point": [
+            -73.98568804,
+            40.72942264
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008190).",
+          "matchedAddress": "219 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008190"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "221",
+          "line": "73",
+          "verifiedLocation": true,
+          "point": [
+            -73.98560987,
+            40.72938957
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008189).",
+          "matchedAddress": "221 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008189"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "227",
+          "line": "74",
+          "verifiedLocation": true,
+          "point": [
+            -73.98532076,
+            40.72943024
+          ],
+          "precision": "parcel",
+          "locationNote": "The NYC Property Address Directory lists 225–227 East 10th Street on Manhattan block 452, lot 44. The marker is inside that modern MapPLUTO tax lot. The individual entrance is unverified.",
+          "matchedAddress": "225–227 East 10th Street, Manhattan tax block 452, lot 44",
+          "locationSource": "https://data.cityofnewyork.us/City-Government/Property-Address-Directory/bc8t-ecyu",
+          "geometrySource": "https://a841-dotweb01.nyc.gov/arcgis/rest/services/GAZETTEER/MapPLUTO/MapServer/0/query?where=BBL%3D1004520044&outFields=BBL%2CBlock%2CLot%2CAddress%2CVersion&outSR=4326&f=geojson"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "231",
+          "line": "76",
+          "verifiedLocation": true,
+          "point": [
+            -73.98521561,
+            40.72922278
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008185).",
+          "matchedAddress": "231 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008185"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "237",
+          "line": "78",
+          "verifiedLocation": true,
+          "point": [
+            -73.98497735,
+            40.72912197
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008183).",
+          "matchedAddress": "237 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008183"
+        }
+      ],
+      "streetReading": "East 10 Street"
+    },
+    {
+      "ed": "31-645B",
+      "page": 21,
+      "sheet": "62A",
+      "complete": true,
+      "entries": [
+        {
+          "street": "East 10th Street",
+          "number": "237",
+          "line": "1",
+          "verifiedLocation": true,
+          "point": [
+            -73.98497735,
+            40.72912197
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008183).",
+          "matchedAddress": "237 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008183"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "239",
+          "line": "17",
+          "verifiedLocation": true,
+          "point": [
+            -73.9848798,
+            40.72911511
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008182).",
+          "matchedAddress": "239 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008182"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "205",
+          "line": "21",
+          "verifiedLocation": true,
+          "point": [
+            -73.98619385,
+            40.72963439
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008196).",
+          "matchedAddress": "205 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008196"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "223",
+          "line": "26",
+          "verifiedLocation": true,
+          "point": [
+            -73.98552983,
+            40.7293557
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008188).",
+          "matchedAddress": "223 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008188"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "205",
+          "line": "27",
+          "verifiedLocation": true,
+          "point": [
+            -73.98619385,
+            40.72963439
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008196).",
+          "matchedAddress": "205 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008196"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "219",
+          "line": "30",
+          "verifiedLocation": true,
+          "point": [
+            -73.98568804,
+            40.72942264
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008190).",
+          "matchedAddress": "219 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008190"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "231",
+          "line": "32",
+          "verifiedLocation": true,
+          "point": [
+            -73.98521561,
+            40.72922278
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008185).",
+          "matchedAddress": "231 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008185"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "217",
+          "line": "35",
+          "verifiedLocation": true,
+          "point": [
+            -73.98577395,
+            40.7294486
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008191).",
+          "matchedAddress": "217 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008191"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "219",
+          "line": "36",
+          "verifiedLocation": true,
+          "point": [
+            -73.98568804,
+            40.72942264
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008190).",
+          "matchedAddress": "219 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008190"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "221",
+          "line": "37",
+          "verifiedLocation": true,
+          "point": [
+            -73.98560987,
+            40.72938957
+          ],
+          "precision": "point",
+          "locationNote": "Exact present-day Manhattan street and house number in NYC AddressPoint (ID 1008189).",
+          "matchedAddress": "221 East 10th Street, Manhattan, New York, NY",
+          "locationSource": "https://data.cityofnewyork.us/resource/uf93-f8nk.json?addresspointid=1008189"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "243",
+          "line": "40",
+          "verifiedLocation": true,
+          "point": [
+            -73.98468985,
+            40.72902065
+          ],
+          "precision": "parcel",
+          "locationNote": "The NYC Property Address Directory lists 241–243 East 10th Street on Manhattan block 452, lot 37. The marker is inside that modern MapPLUTO tax lot. The individual entrance is unverified.",
+          "matchedAddress": "241–243 East 10th Street, Manhattan tax block 452, lot 37",
+          "locationSource": "https://data.cityofnewyork.us/City-Government/Property-Address-Directory/bc8t-ecyu",
+          "geometrySource": "https://a841-dotweb01.nyc.gov/arcgis/rest/services/GAZETTEER/MapPLUTO/MapServer/0/query?where=BBL%3D1004520037&outFields=BBL%2CBlock%2CLot%2CAddress%2CVersion&outSR=4326&f=geojson"
+        }
+      ],
+      "streetReading": "East 10 Street"
+    },
+    {
+      "ed": "31-645B",
+      "page": 22,
+      "sheet": "62B",
+      "complete": true,
+      "entries": [
+        {
+          "street": "East 10th Street",
+          "number": "227",
+          "line": "72",
+          "verifiedLocation": true,
+          "point": [
+            -73.98532076,
+            40.72943024
+          ],
+          "precision": "parcel",
+          "locationNote": "The NYC Property Address Directory lists 225–227 East 10th Street on Manhattan block 452, lot 44. The marker is inside that modern MapPLUTO tax lot. The individual entrance is unverified.",
+          "matchedAddress": "225–227 East 10th Street, Manhattan tax block 452, lot 44",
+          "locationSource": "https://data.cityofnewyork.us/City-Government/Property-Address-Directory/bc8t-ecyu",
+          "geometrySource": "https://a841-dotweb01.nyc.gov/arcgis/rest/services/GAZETTEER/MapPLUTO/MapServer/0/query?where=BBL%3D1004520044&outFields=BBL%2CBlock%2CLot%2CAddress%2CVersion&outSR=4326&f=geojson"
+        },
+        {
+          "street": "East 10th Street",
+          "number": "227",
+          "line": "76",
+          "note": "Faint second entry for 227 in the margin at line 76.",
+          "verifiedLocation": true,
+          "point": [
+            -73.98532076,
+            40.72943024
+          ],
+          "precision": "parcel",
+          "locationNote": "The NYC Property Address Directory lists 225–227 East 10th Street on Manhattan block 452, lot 44. The marker is inside that modern MapPLUTO tax lot. The individual entrance is unverified.",
+          "matchedAddress": "225–227 East 10th Street, Manhattan tax block 452, lot 44",
+          "locationSource": "https://data.cityofnewyork.us/City-Government/Property-Address-Directory/bc8t-ecyu",
+          "geometrySource": "https://a841-dotweb01.nyc.gov/arcgis/rest/services/GAZETTEER/MapPLUTO/MapServer/0/query?where=BBL%3D1004520044&outFields=BBL%2CBlock%2CLot%2CAddress%2CVersion&outSR=4326&f=geojson"
+        }
+      ],
+      "streetReading": "East 10 Street"
+    }
+  ],
+  "coordinateOrder": "longitude, latitude (WGS84)",
+  "locationSources": [
+    {
+      "title": "NYC AddressPoint",
+      "url": "https://data.cityofnewyork.us/City-Government/AddressPoint/uf93-f8nk"
+    },
+    {
+      "title": "NYC Property Address Directory",
+      "url": "https://data.cityofnewyork.us/City-Government/Property-Address-Directory/bc8t-ecyu"
+    },
+    {
+      "title": "NYC MapPLUTO, version 25v4",
+      "url": "https://a841-dotweb01.nyc.gov/arcgis/rest/services/GAZETTEER/MapPLUTO/MapServer/0"
+    }
+  ]
+}

@@ -84,7 +84,8 @@ function result(entries) {
       // Keep incomplete addresses separate, even when several are transcribed as '?'.
       const id = [ed, norm(a.street), norm(a.houseNumber),
         (!a.street || !a.houseNumber || /\?/.test(a.street+a.houseNumber)) ? page.number+"@"+a.line : ""].join("|");
-      const ref = {ed,page:page.number,sheet:record.sheet,line:a.line,url:page.url,imageUrl:page.image,raw:a.raw,note:a.note};
+      const ref = {ed,page:page.number,sheet:record.sheet,line:a.line,url:page.url,imageUrl:page.image,
+        raw:a.raw,note:a.note,observedEd:record.observedEd,confidence:a.confidence};
       if (!addresses.has(id)) addresses.set(id,{id,ed,street:a.street,house:a.houseNumber,number:a.houseNumber,
         page:page.number,line:a.line,raw:a.raw,confidence:a.confidence,note:a.note,refs:[]});
       addresses.get(id).refs.push(ref);
@@ -99,24 +100,34 @@ export async function getCachedAnalysis(contexts) {
   return result(list);
 }
 
-export async function analyzeAddresses({contexts, mode, key, endpoint=getDefaultEndpoint(), onProgress, signal}) {
+export async function analyzeAddresses({contexts, mode, key, endpoint=getDefaultEndpoint(), onProgress, signal, forceRead=false}) {
   const list = manifest(contexts);
+  if (forceRead && list.length !== 1) throw new Error("Select one schedule page to reread.");
   let done = 0, cachedPages = 0;
   for (const item of list) {
     signal?.throwIfAborted();
     const {context,page,id} = item;
     const read = async () => {
       const saved = await pageRecord(id);
-      if (saved) {cachedPages++;return saved;}
+      if (saved && !forceRead) {cachedPages++;return saved;}
       onProgress?.({done,total:list.length,message:"Reading ED " + context.ed + ", " + page.label + "…"});
+      let addressDetail;
+      if (Number(context.year) === 1940 && key?.trim()) {
+        const {makeAddressDetail} = await import("./reading-details.js");
+        addressDetail = await makeAddressDetail(page.image,signal);
+      }
       const data = await request(endpoint,"/analyze-page",mode,key,{
-        year:context.year,state:context.state,ed:context.ed,page:page.number,image:page.image
+        year:context.year,state:context.state,ed:context.ed,page:page.number,image:page.image,addressDetail
       },signal);
       if (!["read","blank","unreadable","non_schedule"].includes(data?.status) || !Array.isArray(data.addresses) ||
           data.addresses.some(a=>!a || ["street","houseNumber","line","raw","confidence","note"].some(k=>typeof a[k]!=="string"))) {
         throw new Error("The service returned an incomplete transcription. This page can be retried.");
       }
-      // Persist only the evidence returned by the transcription service.
+      signal?.throwIfAborted();
+      if (forceRead && saved?.addresses?.length && (data.status !== "read" || !data.addresses.length)) {
+        throw new Error("The reread returned no usable address entries. The previous reading has been kept.");
+      }
+      // Only a completed reread may replace a cached page.
       const clean = {status:data.status,sheet:String(data.sheet||""),observedEd:String(data.observedEd||""),
         note:String(data.note||""),addresses:data.addresses.map(({street,houseNumber,line,raw,confidence,note})=>
           ({street,houseNumber,line,raw,confidence,note}))};
@@ -129,8 +140,8 @@ export async function analyzeAddresses({contexts, mode, key, endpoint=getDefault
   return {...result(list),cachedPages};
 }
 
-export async function suggestBoundary({context,mode,key,endpoint=getDefaultEndpoint(),evidence,question,signal}) {
+export async function suggestBoundary({context,districts=[context.ed],mode,key,endpoint=getDefaultEndpoint(),evidence,question,signal}) {
   return request(endpoint,"/suggest",mode,key,{
-    year:context.year,state:context.state,ed:context.ed,evidence,question
+    year:context.year,state:context.state,countyId:context.countyId,ed:context.ed,districts,evidence,question
   },signal);
 }

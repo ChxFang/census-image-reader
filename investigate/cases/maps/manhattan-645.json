@@ -1,0 +1,44 @@
+{
+  "blockGeoid": "360610040013001",
+  "block": {
+    "type": "Polygon",
+    "coordinates": [[[-73.984009, 40.729381], [-73.984448, 40.728781], [-73.986812, 40.729779], [-73.986375, 40.730380], [-73.984009, 40.729381]]]
+  },
+  "frontages": [
+    {
+      "ed": "31-645A",
+      "street": "Second Avenue",
+      "geometry": {"type": "LineString", "coordinates": [[-73.986812, 40.729779], [-73.986375, 40.730380]]}
+    },
+    {
+      "ed": "31-645A",
+      "street": "East 11th Street",
+      "geometry": {"type": "LineString", "coordinates": [[-73.986375, 40.730380], [-73.984009, 40.729381]]}
+    },
+    {
+      "ed": "31-645B",
+      "street": "First Avenue",
+      "geometry": {"type": "LineString", "coordinates": [[-73.984009, 40.729381], [-73.984448, 40.728781]]}
+    },
+    {
+      "ed": "31-645B",
+      "street": "East 10th Street",
+      "geometry": {"type": "LineString", "coordinates": [[-73.984448, 40.728781], [-73.986812, 40.729779]]}
+    }
+  ],
+  "namedApartment": {
+    "ed": "31-645A",
+    "address": "170 Second Avenue",
+    "coordinates": [-73.986137, 40.730102],
+    "note": "The 1940 description lists apartments at this address separately under 31-645A. The point locates the present address in the NYC Property Address Directory (BBL 1004520006). The historical footprint is unverified."
+  },
+  "note": "The 1940 microfilm identifies four street frontages of Block D. The colored segments follow their centerlines in the 2020 Census data. The division of the block interior remains unresolved.",
+  "sources": [
+    {"name": "NARA · parent ED 31-645 · T1224 roll 107, frame 167", "url": "https://nara-1940-census.s3.us-east-2.amazonaws.com/ed-descriptions/ny/new-york-county/m-t1224-00107-00167.jpg"},
+    {"name": "NARA · 31-645A/B street assignments · T1224 roll 107, frame 168", "url": "https://nara-1940-census.s3.us-east-2.amazonaws.com/ed-descriptions/ny/new-york-county/m-t1224-00107-00168.jpg"},
+    {"name": "NYPL · 1930 Bromley Land Book, plate 29 · block 452 lots and house numbers", "url": "https://iiif.nypl.org/iiif/2/5222360/pct:6.7,55.4,30.6,15.5/1900,/0/default.jpg"},
+    {"name": "U.S. Census Bureau · 2020 block 360610040013001", "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Census2020/MapServer/10/query?where=GEOID%3D%27360610040013001%27&outFields=GEOID&returnGeometry=true&outSR=4326&f=pjson"},
+    {"name": "U.S. Census Bureau · 2020 New York County roads (ZIP)", "url": "https://www2.census.gov/geo/tiger/TIGER2020/ROADS/tl_2020_36061_roads.zip"},
+    {"name": "NYC Planning GeoSearch · modern 170 Second Avenue address", "url": "https://geosearch.planninglabs.nyc/v2/search?text=170%202nd%20Avenue%2C%20Manhattan%2C%20NY"}
+  ]
+}

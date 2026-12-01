@@ -71,12 +71,51 @@ function pilotSources(ed) {
   };
 }
 
+function manhattan645Sources(ed) {
+  const prefix = "ed-descriptions/ny/new-york-county/m-t1224-00107-";
+  const heading = "Manhattan borough - That part of Assembly District 8 (Tract 40 - part) in";
+  const blockEntry = ed === "31-645A"
+    ? "Block D-pt. - 2nd Ave., E. 11th\nShow separately Apartments at 170- 2nd Ave."
+    : "Block D-pt. - 1st Ave., E. 10th";
+  const child = {
+    ...imagePage("1940", prefix + "00168.jpg", "T1224 · roll 107 · frame 00168 · 31-645A and 31-645B"),
+    role: "district", evidenceEd: ed, evidenceText: `${heading}\n${blockEntry}`,
+    regions: [
+      {ed: "31-645A", x: 0.205, y: 0.235, w: 0.396, h: 0.110},
+      {ed: "31-645B", x: 0.205, y: 0.349, w: 0.396, h: 0.090}
+    ]
+  };
+  const parent = {
+    ...imagePage("1940", prefix + "00167.jpg", "T1224 · roll 107 · frame 00167 · parent 31-645 (whole Block D)"),
+    role: "parent", evidenceEd: "31-645",
+    evidenceText: `${heading}\nBlock D - E. 11th, 1st Ave., E. 10th, 2nd Ave.\nShow separately - Apartments at 170 - 2nd Ave.`,
+    regions: [{x: 0.205, y: 0.581, w: 0.397, h: 0.112}]
+  };
+  // Frame 167 gives the perimeter of the parent block. Keep its four streets
+  // separate from the partial frontages assigned to each child on frame 168.
+  const map = {
+    ...imagePage("1940", "ed-maps/ny/new-york-county/m-a3378-00042-00334.jpg",
+      "A3378 · roll 42 · frame 00334 · full sheet and legend"),
+    role: "parent", evidenceEd: "31-645",
+    evidenceText: "Tract 40, Block D contains the number 645. The map legend gives prefix 31. The map shows the parent district as one block."
+  };
+  const detail = {
+    ...map, image: new URL("./sources/manhattan-block-d.jpg", import.meta.url).href,
+    label: "Block D, labeled 645 · parent ED 31-645 · detail of frame 00334"
+  };
+  return {
+    description: source("desc", [child, parent], "ed", child.url, child.evidenceText),
+    map: source("map", [detail, map], "parent", map.url)
+  };
+}
+
 /** Archive sources are independent of household address extraction and require no AI key. */
 export async function getSources(context) {
   const year = String(context.year);
   const state = String(context.state || "").trim().toLowerCase();
   const ed = String(context.ed || "").trim().toUpperCase();
   if (year === "1940" && state === "ny" && /^24-2013[AB]$/.test(ed)) return pilotSources(ed);
+  if (year === "1940" && state === "ny" && /^31-645[AB]$/.test(ed)) return manhattan645Sources(ed);
   const descSearch = naraSearch(year, state, ed, "desc");
   const mapSearch = naraSearch(year, state, ed, "map");
   const empty = {description: source("desc", [], "ed", descSearch), map: source("map", [], "ed", mapSearch)};

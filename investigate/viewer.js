@@ -1,11 +1,13 @@
 import {getContext} from './catalog.js';
-import {getSources} from './sources.js';
-import {analyzeAddresses, suggestBoundary, getDefaultEndpoint, getCachedAnalysis, serviceUrl} from './analysis.js?v=20261201-2';
-import {renderGenericMap} from './geography.js';
+import {getSources} from './sources.js?v=20261201-3';
+import {analyzeAddresses, suggestBoundary, getDefaultEndpoint, getCachedAnalysis, serviceUrl} from './analysis.js?v=20261201-3';
+import {renderGenericMap} from './geography.js?v=20261201-3';
+import {isManhattan645, loadManhattan645, reviewTranscriptions} from './case-review.js';
+import {buildSuggestionEvidence} from './suggestion-evidence.js';
 
 const $ = id => document.getElementById(id);
 const color = ['#12656b', '#a33914'];
-const precisionText = {point:'Modern address point',parcel:'Tax lot',range:'Address range',candidate:'Possible historic lots',unlocated:'Unlocated'};
+const precisionText = {point:'Modern address point',building:'Modern building',parcel:'Tax lot',range:'Address range',candidate:'Possible historic lots',unlocated:'Unlocated'};
 const labels = {description:'Original ED description (microfilm)',schedule:'Population schedule',map:'Historical ED map'};
 const state = {contexts:[],sources:new Map(),addresses:[],reviews:[],pilot:null,tab:'description',page:1,sourceEd:'',selection:null,ref:null,request:0,scanRequest:0,boundary:false,segment:null,job:null,generic:null};
 const node = (tag, text, className) => {const n=document.createElement(tag);if(text!=null)n.textContent=text;if(className)n.className=className;return n;};
@@ -93,6 +95,7 @@ function renderScan(){
   const src=list[state.page-1]||{}, group=state.sources.get(ctx.ed)?.[state.tab];
   $('test-target').textContent='Test one page checks ED '+ctx.ed+', schedule image '+testPage(ctx)+'. Full analysis checks '+state.contexts.reduce((sum,c)=>sum+c.pages.length,0)+' images and reuses completed readings on this device.';
   const image=safeLink(src.image),url=safeLink(src.url||group?.url);
+  if(state.caseData&&isManhattan645(ctx))$('test-target').textContent='Test page: ED '+ctx.ed+', schedule image '+testPage(ctx)+'. The checked address columns are available below. To compare a fresh AI reading of this page, select the checkbox.';
   $('page-controls').hidden=list.length<2;
   $('page').replaceChildren(...list.map((p,i)=>option(i+1,(state.tab==='schedule'?'Image ':'Frame ')+(i+1)+' of '+list.length)));
   $('page').value=state.page;
@@ -100,7 +103,7 @@ function renderScan(){
   $('scan-canvas').replaceChildren();$('scan-status').textContent=image?'Loading scan…':'The original image is unavailable here.'+(url?' Use the archive source below.':'');
   $('original').hidden=!url;if(url)$('original').href=url;
   const scope=src.scope||group?.scope;
-  const cap=[src.label||labels[state.tab],state.ref?recordLabel(state.ref):null,scope==='county'?'County map sheet':scope==='city'?'City map sheet':null].filter(Boolean).join(' · ');
+  const cap=[src.label||labels[state.tab],state.ref?.sheet?'sheet '+state.ref.sheet:null,state.ref?.line?'line '+state.ref.line:null,scope==='county'?'County map sheet':scope==='city'?'City map sheet':null].filter(Boolean).join(' · ');
   $('scan-caption').textContent=cap;$('focus-entry').hidden=true;focusBox=null;
   for(const id of ['scan-fit','scan-in','scan-out'])$(id).disabled=!image;
   if(!image)return;
@@ -217,7 +220,11 @@ function setupMap(){
   $('generic-map').replaceChildren();$('generic-map').hidden=!!state.pilot;$('pilot-map').hidden=!state.pilot;
   $('boundary-info').replaceChildren();$('boundary-info').hidden=true;
   if(!state.pilot){state.generic=renderGenericMap($('generic-map'),{contexts:state.contexts,addresses:state.addresses,onSelect:a=>selectAddress(a,a.refs?.[0]),onLocated:results=>{
-    for(const r of results){if(r.address&&r.point){r.address.point=r.point;r.address.precision=r.precision||'range';r.address.locationNote=r.matchedAddress||r.status;}}
+    for(const r of results){
+      if(!r.address)continue;
+      Object.assign(r.address,{point:r.point||null,precision:r.point?r.precision||'range':'unlocated',locationSource:r.source||'',
+        outsideBlock:!!r.outsideBlock,locationNote:[r.matchedAddress,r.status,r.outsideBlock?'Outside the documented historical block.':''].filter(Boolean).join('. ')});
+    }
     renderTable();
   }});return;}
   $('color-key').replaceChildren(...state.contexts.map(c=>{const key=node('span',null,'key'),swatch=node('i');swatch.style.background=shade(c.ed);key.append(swatch,document.createTextNode(c.ed));return key;}));
@@ -252,6 +259,7 @@ function selectAddress(a,ref){
   if(state.pilot)renderBlock(false);else state.generic?.select(a);
   const box=$('selection');box.hidden=false;box.replaceChildren(node('h3',addressName(a)+' · ED '+a.ed));
   box.append(node('p',[precisionText[a.precision]||a.precision,a.locationNote||a.note].filter(Boolean).join('. ')));
+  if(ref?.note&&ref.note!==a.locationNote)box.append(node('p',ref.note));
   const refs=node('div',null,'controls');
   for(const r of a.refs)refs.append(button(recordLabel(r),()=>selectAddress(a,r),'record-link'));
   box.append(refs);
@@ -284,6 +292,10 @@ function renderPages(){
     item.append(button(c.ed+' · Image '+n,()=>switchTab('schedule',{ed:c.ed,page:n}),'record-link'),node('span',[p?.sheet?'Sheet '+p.sheet:'',status,p?.note].filter(Boolean).join(' · ')));list.append(item);
   }
   $('coverage').textContent=completed+' of '+total+' images checked · '+state.addresses.length+' distinct address entries'+(flagged?' · '+flagged+' need review':'')+(state.pilot?' · Curated Brooklyn case':'');
+  if(state.caseData){
+    const counts=state.contexts.filter(isManhattan645).map(c=>c.ed+': '+state.addresses.filter(a=>a.ed===c.ed).length);
+    $('coverage').textContent+=' · '+counts.join(', ');
+  }
 }
 function renderSources(){
   const list=$('sources'),seen=new Set();list.replaceChildren();
@@ -293,6 +305,7 @@ function renderSources(){
     if(c.pages.length)add('Population schedules · '+c.ed,c.pages[0].url);
   }
   for(const s of state.pilot?.sources||[])add(s.name,s.url);
+  for(const s of state.caseData?.blockEvidence?.sources||[])add(s.name,s.url);
 }
 function setAnalysisOpen(open){
   $('analysis').hidden=!open;$('show-analysis').setAttribute('aria-expanded',String(open));$('show-analysis').textContent=open?'Close analysis options':'Analyze addresses';
@@ -311,38 +324,82 @@ function updateMode(){
 function showTestResult(result,caption){
   const box=$('test-result');box.hidden=false;box.replaceChildren(node('h3',caption));
   const rows=result.addresses||[];
-  box.append(node('p',rows.length?rows.length+' extracted address entries. Compare each reading with the original image.':'No addresses were returned. Check the image and the page status below.'));
+  box.append(node('p',rows.length?rows.length+' address entries. Select an entry to inspect the original image.':caption==='Reading checked against the original'?'The checked address columns have no new written house number on this page.':'No addresses were returned. Check the original image and page status.'));
   const list=node('ul');
   for(const [i,raw] of rows.entries()){const a=normalAddress(raw,i),r=a.refs[0],li=node('li');li.append(button(addressName(a)+' · '+recordLabel(r),()=>{switchTab('schedule',{ed:a.ed,page:r.page,ref:r});$('archive-heading').scrollIntoView({block:'nearest'});},'record-link'));if(a.note)li.append(document.createTextNode(' '+a.note));list.append(li);}
   for(const p of result.pages||[])if(p.note)list.append(node('li',(p.sheet||'Image '+(p.number||p.page))+' · '+p.note));
   box.append(list);
 }
 function applyAnalysis(result){
-  state.addresses=groupAddresses(result?.addresses||[]);state.reviews=result?.pages||[];
+  setReadings(result);
   state.selection=null;$('selection').hidden=true;
   renderPages();renderTable();setupMap();
 }
-function evidenceForSuggestion(){
-  const rows=state.addresses.flatMap(a=>a.refs.map((r,i)=>({id:a.id+'#'+i,ed:a.ed,street:a.street,houseNumber:String(a.number),line:r.line,page:r.page,note:a.note||'',url:r.url})));
-  for(const c of state.contexts){
-    const s=state.sources.get(c.ed)?.description;
-    if(s?.text)rows.push({id:'description/'+c.ed,ed:c.ed,type:'description',note:s.text,url:s.url});
+function setReadings(result){
+  const merged=state.caseData?reviewTranscriptions(state.contexts,result,state.caseData):result;
+  state.addresses=groupAddresses(merged?.addresses||[]);state.reviews=merged?.pages||[];
+  const conflicts=merged?.conflicts||[],panel=$('previous-readings');
+  state.conflicts=conflicts;
+  panel.hidden=!conflicts.length;panel.open=false;
+  panel.querySelector('summary').textContent='Previous AI readings to check ('+conflicts.length+')';
+  panel.querySelector('ul').replaceChildren(...conflicts.map(r=>{
+    const li=node('li');
+    li.append(button(r.ed+' · '+recordLabel(r),()=>openRecord('schedule',r)),document.createTextNode(' '+addressName(r)+' — '+r.reason));
+    return li;
+  }));
+}
+function openRecord(tab,r){
+  switchTab(tab,{ed:r.ed,page:r.page||1,ref:tab==='schedule'?r:null});
+  $('archive-heading').scrollIntoView({block:'nearest'});
+}
+function renderCaseEvidence(){
+  const box=$('case-evidence');box.replaceChildren();box.hidden=!state.caseData;
+  if(box.hidden)return;
+  box.append(node('h3','Tract 40 · Block D, Manhattan'));
+  for(const c of state.contexts.filter(isManhattan645)){
+    const a=c.ed.toUpperCase().endsWith('A');
+    const p=node('p');
+    p.append(node('strong',c.ed+' · '),document.createTextNode(a?'Second Avenue and East 11th Street. The description lists the apartments at 170 Second Avenue separately. ':'First Avenue and East 10th Street. On sheet 1A, line 1, the enumerator entered 201 East 10th Street. '),
+      button('Read description',()=>openRecord('description',{ed:c.ed,page:1}),'record-link'));
+    if(!a)p.append(document.createTextNode(' · '),button('Read sheet 1A, line 1',()=>{
+      const entry=state.addresses.find(item=>item.ed===c.ed&&item.number==='201'&&item.street==='East 10th Street');
+      const firstLine=entry?.refs.find(r=>r.page===1&&r.line==='1');
+      openRecord('schedule',firstLine||{ed:c.ed,page:1,sheet:'1A',line:'1'});
+    },'record-link'));
+    box.append(p);
   }
-  return rows;
+  const ed=state.contexts.find(isManhattan645).ed,p=node('p','The parent map shows one block. The records establish the street faces. The interior division between the buildings is unresolved. ');
+  p.append(button('View the 1940 block map',()=>openRecord('map',{ed,page:1}),'record-link'));box.append(p);
+  const atlas=state.caseData.blockEvidence.sources.find(s=>/Bromley/i.test(s.name));
+  if(atlas){const lots=node('p');lots.append(external('Inspect the 1930 lots and buildings on Bromley plate 29',atlas.url));box.append(lots);}
+  box.append(button('Ask AI about this boundary',openSuggestionForm,'secondary'));
+}
+function evidenceForSuggestion(){
+  return buildSuggestionEvidence(state.contexts,state.addresses,state.reviews,state.sources,state.conflicts||[]);
 }
 function displaySuggestion(result,rows){
   state.generic?.clearCandidates?.();
-  const box=$('boundary-info');box.hidden=false;box.replaceChildren(node('h3','Candidate boundary · review required'),node('p',result.assessment||'Review the cited evidence.'));
+  const box=$('boundary-info');box.hidden=false;
+  box.replaceChildren(node('h3',result.segments?.length?'Candidate boundary · review required':'Boundary evidence'),node('p',result.assessment||'Review the cited evidence.'));
+  function cite(item,id){
+    const r=rows.find(row=>row.id===id);if(!r)return;
+    const tab=r.type==='description'?'description':r.type==='historical_map_note'?'map':'schedule';
+    const label=tab==='description'?'ED description · '+r.ed+' · frame '+r.page:tab==='map'?'Historical map · '+r.ed:r.type==='coverage'?'Page review · '+r.ed:r.ed+' · '+recordLabel(r);
+    item.append(document.createTextNode(' '),button(label,()=>{
+      if(r.type==='coverage'){const pages=$('page-list').parentElement;pages.open=true;pages.scrollIntoView({block:'nearest'});}
+      else openRecord(tab,r);
+    },'record-link'));
+  }
+  for(const reading of result.readings||[]){
+    const p=node('p',(reading.ed?reading.ed+' · ':'')+reading.quote);cite(p,reading.evidenceId);box.append(p);
+  }
+  for(const observation of result.observations||[]){
+    const p=node('p',observation.description);for(const id of observation.evidenceIds||[])cite(p,id);box.append(p);
+  }
   const list=node('ul');
   for(const s of result.segments||[]){
     const li=node('li',s.description+(s.confidence?' ('+s.confidence+')':''));li.tabIndex=-1;
-    for(const id of s.evidenceIds||[]){
-      const r=rows.find(row=>row.id===id);if(!r)continue;
-      li.append(document.createTextNode(' '),button(r.type==='description'?'ED description · '+r.ed:r.ed+' · '+recordLabel(r),()=>{
-        switchTab(r.type==='description'?'description':'schedule',{ed:r.ed,page:r.page,ref:r.type==='description'?null:r});
-        $('archive-heading').scrollIntoView({block:'nearest'});
-      }));
-    }
+    for(const id of s.evidenceIds||[])cite(li,id);
     if(s.street&&s.fromStreet&&s.toStreet&&state.generic?.showCandidate){
       const note=node('span');note.setAttribute('role','status');
       const show=button('Show candidate on map',async()=>{
@@ -386,11 +443,14 @@ async function submitAI(event){
   for(const id of ['run','test-one','run-suggest','suggest','show-analysis','compare','source-ed'])$(id).disabled=true;
   try{
     if(action==='suggest'){
+      setStatus('Comparing the original descriptions and available address matches.');
+      if(state.generic?.whenLocated)await Promise.race([state.generic.whenLocated(),new Promise(resolve=>setTimeout(resolve,3000))]);
+      controller.signal.throwIfAborted();
       const evidence=evidenceForSuggestion();
-      if(!evidence.length)throw new Error('Analyze schedule pages or open a district with a transcribed description first.');
+      if(!evidence.some(r=>r.type!=='coverage'))throw new Error('Open an original description or read schedule pages first.');
       setStatus('Comparing the available evidence…');
       const question=$('question').value.trim()||'Which ED boundary segments can the supplied records support? Identify conflicts and uncertain locations.';
-      const result=await suggestBoundary({...opt,context:state.contexts[0],evidence,question,signal:controller.signal});
+      const result=await suggestBoundary({...opt,context:state.contexts[0],districts:state.contexts.map(c=>c.ed),evidence,question,signal:controller.signal});
       if(ticket===state.request){displaySuggestion(result,evidence);setStatus('Suggestion ready. Open each cited record to check it.');}return;
     }
     const one=action==='test';let contexts=state.contexts;
@@ -400,9 +460,27 @@ async function submitAI(event){
       switchTab('schedule',{ed:c.ed,page:n});contexts=[{...c,pages:[page]}];
     }
     setStatus(one?'Reading the selected schedule image…':'Reading the selected districts…');
-    const result=await analyzeAddresses({...opt,contexts,signal:controller.signal,onProgress:progress=>{if(ticket===state.request)setStatus([progress.message,progress.total?progress.done+' / '+progress.total:null].filter(Boolean).join(' · '));}});
+    const forceRead=one&&$('fresh-page').checked;
+    if(!forceRead&&state.caseData){
+      const checked=new Map(state.caseData.verifiedPages.filter(p=>p.complete).map(p=>[p.ed+'/'+p.page,p]));
+      if(one){
+        const c=contexts[0],page=checked.get(c.ed+'/'+c.pages[0].number);
+        if(page){
+          const entries=page.entries.map(r=>({...r,ed:page.ed,page:page.page,sheet:page.sheet}));
+          showTestResult({addresses:entries,pages:[page]},'Reading checked against the original');
+        }
+      }
+      contexts=contexts.map(c=>({...c,pages:c.pages.filter(p=>!checked.has(c.ed+'/'+p.number))})).filter(c=>c.pages.length);
+      if(!contexts.length){setStatus('Showing the checked address columns. No new AI request was sent.');return;}
+    }
+    const result=await analyzeAddresses({...opt,contexts,forceRead,signal:controller.signal,onProgress:progress=>{if(ticket===state.request)setStatus([progress.message,progress.total?progress.done+' / '+progress.total:null].filter(Boolean).join(' · '));}});
     if(ticket!==state.request)return;
-    if(one||state.pilot)showTestResult(result,one?'AI page reading':'AI reading of selected schedules');
+    if(one||state.pilot){
+      showTestResult(result,one?'AI page reading':'AI reading of selected schedules');
+      if(one&&state.caseData&&reviewTranscriptions(state.contexts,result,state.caseData).conflicts.length){
+        $('test-result').append(node('p','This AI reading conflicts with the original address columns. The map uses the checked reading. See Previous AI readings to check for the individual entries.'));
+      }
+    }
     if(!state.pilot)applyAnalysis((await getCachedAnalysis(state.contexts))||result);
       setStatus(result.cachedPages===result.pages.length?'Opened the saved reading. No new AI request was sent.':'Analysis finished. Review the readings against the original records.');
   }catch(err){
@@ -420,24 +498,34 @@ async function submitAI(event){
 function comparisonId(c){
   const p=new URLSearchParams(location.search);if(p.has('compare'))return p.get('compare');
   if(state.pilot)return state.pilot.eds.find(ed=>cleanED(ed)!==cleanED(c.ed));
-  return '';
+  const suffix=/^(.*\d)([AB])$/.exec(cleanED(c.ed));
+  return suffix?suffix[1]+(suffix[2]==='A'?'B':'A'):'';
 }
 async function load(){
   const ticket=++state.request;state.job?.abort();state.generic?.destroy();state.generic=null;
   const p=new URLSearchParams(location.search),c=await getContext(p);
   if(ticket!==state.request)return;
-  state.pilot=null;
+  state.pilot=null;state.caseData=null;state.conflicts=[];
   const known=c.year==1940&&String(c.state).toLowerCase()==='ny'&&['24-2013A','24-2013B'].includes(cleanED(c.ed));
   if(known){const res=await fetch('./pilot/brooklyn.json');if(!res.ok)throw new Error('The prepared Brooklyn evidence could not be loaded.');const pilot=await res.json();if(ticket!==state.request)return;state.pilot=pilot;}
   let comparison=comparisonId(c),other=(c.choices||[]).find(o=>cleanED(o.ed)===cleanED(comparison)&&cleanED(o.ed)!==cleanED(c.ed));
   const newContexts=[c];if(other){const url=new URL(other.url,location.href),peer=await getContext(url.searchParams);if(ticket!==state.request)return;newContexts.push(peer);}
   state.contexts=newContexts;
+  if(newContexts.some(isManhattan645)){
+    const caseData=await loadManhattan645();if(ticket!==state.request)return;
+    state.caseData=caseData;
+    for(const ctx of newContexts.filter(isManhattan645)){
+      ctx.blockEvidence=caseData.blockEvidence;
+      ctx.verifiedPages=caseData.verifiedPages.filter(p=>p.ed===ctx.ed);
+    }
+  }
   if(state.pilot&&other&&!state.pilot.eds.includes(cleanED(other.ed)))state.pilot=null;
   const all=state.contexts.slice();state.sources=new Map();state.sourceEd=c.ed;state.selection=null;state.ref=null;state.boundary=false;state.segment=null;state.addresses=[];state.reviews=[];
   $('archive-heading').textContent='Original records';$('reader').href=c.readerUrl;$('identity').textContent=c.year+' · '+[c.county,c.stateName||String(c.state).toUpperCase()].filter(Boolean).join(', ')+' · ED '+all.map(t=>t.ed).join(' and ');
   $('compare').replaceChildren(option('','Single district'),...(c.choices||[]).filter(o=>cleanED(o.ed)!==cleanED(c.ed)).map(o=>option(o.ed,'ED '+o.ed)));
   $('compare').value=other?.ed||'';$('compare').parentElement.hidden=$('compare').options.length<=1;
   $('source-ed').replaceChildren(...all.map(v=>option(v.ed,'ED '+v.ed)));$('source-ed').value=c.ed;$('source-ed').hidden=all.length<2;
+  $('fresh-page').checked=false;$('previous-readings').hidden=true;$('case-evidence').hidden=true;
   $('fatal').hidden=true;$('workspace').hidden=false;$('selection').hidden=true;$('test-result').hidden=true;$('search').value='';$('question').value='';$('question-label').hidden=true;$('run-suggest').hidden=true;$('suggest').textContent='Suggest a boundary';
   switchTab('description');$('scan-status').textContent='Finding the original ED description…';setStatus('');
   await Promise.all(all.map(async ctx=>{
@@ -450,9 +538,9 @@ async function load(){
     state.reviews=state.pilot.pages.filter(s=>ctxFor(s.ed));
   }else{
     const cached=await getCachedAnalysis(all);if(ticket!==state.request)return;
-    state.addresses=groupAddresses(cached?.addresses||[]);state.reviews=cached?.pages||[];
+    setReadings(cached);
   }
-  renderScan();renderTable();renderPages();renderSources();setupMap();
+  renderScan();renderTable();renderPages();renderSources();setupMap();renderCaseEvidence();
 }
 function start(){
   load().catch(err=>{state.generic?.destroy();$('workspace').hidden=true;$('identity').textContent='';$('fatal').textContent=err?.message||'The selected district could not be opened.';$('fatal').hidden=false;});
@@ -468,11 +556,18 @@ for(const [prefix,cam] of [['scan',scan],['map',mapCam]]){
 }
 $('compare').addEventListener('change',e=>{const url=new URL(location.href);url.searchParams.set('compare',e.target.value);history.pushState(null,'',url);start();});
 window.addEventListener('popstate',start);$('search').addEventListener('input',renderTable);
+function openSuggestionForm(){
+  setAnalysisOpen(true);$('run-suggest').hidden=false;$('question-label').hidden=false;
+  setStatus(evidenceForSuggestion().some(r=>r.type!=='coverage')?'The request will compare the available original descriptions and address evidence.':'Read the schedule addresses first, then request a suggestion for this boundary.');
+  $('analysis').scrollIntoView({block:'center'});
+}
 $('suggest').addEventListener('click',()=>{
   if(state.pilot){if(state.contexts.length<2){setStatus('Choose the other Brooklyn district in Compare with to examine the proposed shared boundary.');$('compare').focus();return;}state.boundary=!state.boundary;state.segment=null;renderBlock(false);showPilotBoundary();$('suggest').textContent=state.boundary?'Hide candidate':'Suggest a boundary';return;}
-  setAnalysisOpen(true);$('run-suggest').hidden=false;$('question-label').hidden=false;
-  setStatus(evidenceForSuggestion().length?'Request a suggestion to compare the available archival evidence.':'Analyze schedule addresses first, then request a suggestion for this boundary.');
-  $('analysis').scrollIntoView({block:'center'});
+  if(state.caseData&&isManhattan645(state.contexts[0])){
+    $('case-evidence').scrollIntoView({block:'center'});
+    return;
+  }
+  openSuggestionForm();
 });
 $('show-analysis').addEventListener('click',()=>setAnalysisOpen($('analysis').hidden));
 document.querySelectorAll('input[name=mode]').forEach(e=>e.addEventListener('change',updateMode));
