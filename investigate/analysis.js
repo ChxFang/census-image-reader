@@ -1,7 +1,6 @@
 const transcriptionCache = new Map();
 let openDatabase;
-// Set only after the team has verified ownership and /health on its HTTPS deployment.
-const hostedAnalysis = "";
+const hostedAnalysis = "https://census-image-reader.fangchx-1993-dba.workers.dev";
 
 export function getDefaultEndpoint() {
   const {hostname,port,origin} = location;

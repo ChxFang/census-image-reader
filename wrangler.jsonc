@@ -1,8 +1,9 @@
 {
-  "name": "census-records-analysis",
+  "name": "census-image-reader",
   "main": "server/worker.mjs",
   "compatibility_date": "2025-11-01",
   "workers_dev": true,
+  "preview_urls": true,
   "observability": { "enabled": false },
   "vars": {
     "ALLOWED_ORIGINS": "https://chxfang.github.io",
