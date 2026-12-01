@@ -8,9 +8,14 @@ Browse original 1950 population schedules from 19 states and 1940 population sch
 
 ## Reading and sharing a scan
 
-Select **Investigate a boundary** beside the schedule selectors to compare the ED description microfilm, historical map and schedule addresses. The [Brooklyn 24-2013A/B example](https://chxfang.github.io/census-image-reader/investigate/?year=1940&state=NY&county=kings-county&ed=24-2013A&compare=24-2013B) opens with both EDs. Click **1417 Prospect Place** in the address table to open image 3 of A, sheet 2A, line 25. Its other references appear below the maps. **Suggest a boundary** shows two proposed segments and the evidence used for each.
+Select **Investigate a boundary** beside the schedule selectors. **Original records** displays the ED description microfilm, population schedules and historical map.
 
-Browsing original records and the prepared case uses no AI credits. For other districts, the investigation opens the available historical sources and a modern reference map. If NARA associates several map sheets with the area, inspect their labels. Modern address-range matches indicate approximate positions. [Connect a personal or project AI account through a trusted analysis service](server/README.md) to transcribe a single image or the entire selected set. Completed AI page readings are saved in the current browser.
+1. In **Schedule addresses**, choose an OpenAI model and read one page or all pages. Each extracted street and house number links to its census page and line. When the writing can be located on the scan, selecting the address highlights it. Saved readings are tracked by model.
+2. In **Address map**, choose a model and select **Suggest ED polygon**. The map displays the cited addresses. A closed street circuit can use modern road geometry when the description and road connections support it. A shaded address extent encloses the cited locations and can leave the interior division between EDs unresolved.
+
+Both steps use the project's fixed analysis service. Personal keys can be remembered on a trusted browser or removed with **Forget saved key**. With project access, enter the team's separate access code. Browsing original records and previously checked evidence uses no API credits.
+
+The [Brooklyn 24-2013A/B example](https://chxfang.github.io/census-image-reader/investigate/?year=1940&state=NY&county=kings-county&ed=24-2013A&compare=24-2013B) includes an additional lot diagram showing its proposed internal division. Select **1417 Prospect Place** to inspect A, image 3, sheet 2A, line 25.
 
 The [Manhattan 31-645B/A investigation](https://chxfang.github.io/census-image-reader/investigate/?year=1940&state=NY&county=new-york-county&ed=31-645B&compare=31-645A) opens at Block D between First and Second Avenues and East 10th and East 11th Streets. Description frame 168 assigns the Second Avenue and East 11th Street frontages to A, including a separate listing for the apartments at 170 Second Avenue. It assigns the First Avenue and East 10th Street frontages to B. Open B, schedule image 1, sheet 1A, line 1 to see 201 East 10th Street. Frame 167 and the historical map show the parent block. The precise line between the two districts inside the block remains unresolved. The checked address entries and their original pages are available without an API key.
 

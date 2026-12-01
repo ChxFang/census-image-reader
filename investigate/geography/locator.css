@@ -23,3 +23,14 @@
 .geo-views,.geo-frontages {display:flex;gap:.4rem 1rem;flex-wrap:wrap;margin:.35rem 0}
 .geo-frontages span {display:inline-flex;align-items:center;gap:.4rem;font-size:.9rem}
 .geo-frontages span::before {content:"";display:inline-block;width:1.4rem;border-top:4px solid var(--ed-color)}
+.geo-area-legend {display:grid;gap:.6rem;margin:.65rem 0}
+.geo-area-summary {padding:.35rem .7rem;border-left:4px solid var(--ed-color);background:#faf8fb}
+.geo-area-summary p,.geo-area-popup p {margin:.3rem 0}
+.geo-area-summary button {min-height:1.9rem;padding:.2rem .5rem}
+.geo-area-summary details {margin:.35rem 0}
+.geo-area-popup {max-height:15rem;overflow:auto}
+.geo-area-popup .geo-evidence-list {margin:.4rem 0;padding-left:1rem}
+.geo-area-popup .geo-evidence-list a {color:#562779;text-decoration:underline}
+.geo-lot-control {display:inline-flex;align-items:center;gap:.3rem}
+.geo-lot-control input {width:auto}
+.geo-lot-status:not(:empty) {flex-basis:100%;font-size:.9rem}

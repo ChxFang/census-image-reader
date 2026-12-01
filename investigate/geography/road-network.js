@@ -6,8 +6,19 @@ export async function fetchRoadNetwork(names,bounds,streetKey,signal) {
   const variants=names.map(name=>{const k=streetKey(name);return new Set([k,k.replace(/^st /,"saint "),k.replace(/^saint /,"st ")]);});
   if(variants.some(v=>!v.size || !v.values().next().value) || variants.some((v,i)=>variants.slice(0,i).some(other=>[...v].some(n=>other.has(n)))))
     throw Error("Enter distinct street names.");
-  const terms=[...new Set(variants.flatMap(v=>[...v]))].map(n=>"'"+n.toUpperCase()+"'").join(",");
-  const params=new URLSearchParams({where:"UPPER(NAME) IN ("+terms+")",geometry:bounds.toBBoxString(),
+  // TIGER uses names such as "E 11th St"; the matching key uses "e 11 st".
+  const ordinal=n=>{const v=Number(n),last=v%100;return n+((last>10&&last<14)?"th":({1:"st",2:"nd",3:"rd"}[v%10]||"th"));};
+  const words=["","first","second","third","fourth","fifth","sixth","seventh","eighth","ninth","tenth","eleventh","twelfth"];
+  const terms=new Set();
+  for(const [i,v] of variants.entries()){
+    terms.add(names[i].trim());
+    for(const k of v){
+      terms.add(k);terms.add(k.replace(/\b\d+\b/g,ordinal));
+      terms.add(k.replace(/\b\d+\b/g,n=>words[Number(n)]||n));
+    }
+  }
+  const quoted=[...terms].map(n=>"'"+n.toUpperCase().replaceAll("'","''")+"'").join(",");
+  const params=new URLSearchParams({where:"UPPER(NAME) IN ("+quoted+")",geometry:bounds.toBBoxString(),
     geometryType:"esriGeometryEnvelope",spatialRel:"esriSpatialRelIntersects",inSR:"4326",outSR:"4326",
     returnGeometry:"true",outFields:"NAME",resultRecordCount:"400",f:"json"});
   const layers=await Promise.all([1,3,5].map(async id=>{

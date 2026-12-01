@@ -11,9 +11,9 @@ const env = { ALLOWED_ORIGINS: origin, OPENAI_API_KEY: "mock-upstream", PROJECT_
 const page = { year:1940, state:"ny", ed:"24-2013A", page:3,
   image:"https://nara-1940-census.s3.us-east-2.amazonaws.com/population-schedules/ny/kings-county/ed/24-2013A/m-t0627-02598-00920.jpg" };
 const read = {status:"read",sheet:"",observedEd:"24-2013A", addresses:[
-  {raw:"1417 Prospect Pl",street:"Prospect Pl",houseNumber:"1417",line:"",confidence:"clear",note:""}
+  {raw:"1417 Prospect Pl",street:"Prospect Pl",houseNumber:"1417",line:"",confidence:"clear",note:"",rowBox:[]}
 ],note:""};
-const suggestion = {assessment:"Compare the source descriptions.",readings:[],observations:[],segments:[],unresolved:["Check the rear lots."]};
+const suggestion = {assessment:"Compare the source descriptions.",readings:[],observations:[],segments:[],areas:[],unresolved:["Check the rear lots."]};
 const evidence = {...page,evidence:[{id:"page-3",street:"Prospect Pl",houseNumber:"1417",line:10,page:3},
   {id:"microfilm",type:"description",note:"The written description names a street corner."}]};
 

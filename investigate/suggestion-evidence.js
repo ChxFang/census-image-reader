@@ -37,6 +37,15 @@ export function buildSuggestionEvidence(contexts, addresses = [], reviews = [], 
     const count = stats.get(ed);
     const checkRows = [], frameRows = [];
     const pageByNumber = new Map(ctx.pages.map(p => [p.number, p]));
+    const block = ctx.blockEvidence;
+    const ring = block?.block?.coordinates?.[0];
+    if (block?.role === 'district' && block.ed === ed && block.block?.type === 'Polygon' && Array.isArray(ring) &&
+        ring.length >= 4 && ring.every(p => Array.isArray(p) && p.length >= 2 && p.slice(0,2).every(Number.isFinite)) &&
+        ring[0][0]===ring.at(-1)[0] && ring[0][1]===ring.at(-1)[1] && block.sourceUrl) {
+      records.push({id:'K' + district, type:'documented_block', ed, evidenceEd:ed, role:'district',
+        url:block.sourceUrl, page:Number(block.sourcePage)||1, note:text(block.note ||
+          'The project source identifies the entire registered block with this enumeration district.', 1600)});
+    }
     const checkedPages = new Map();
     for (const r of reviews.filter(r => r.ed === ed)) {
       const page = Number(r.number ?? r.page);
@@ -114,6 +123,7 @@ export function buildSuggestionEvidence(contexts, addresses = [], reviews = [], 
         url:ref.url || ctx.pages.find(p => p.number === page)?.url, note:text(note, 1200)};
       const observedEd = ref.observedEd || review?.observedEd;
       if (observedEd) row.observedEd = text(observedEd);
+      if (a.outsideBlock) row.outsideBlock = true;
       const confidence = ref.confidence ?? (!a.refs || a.refs.length === 1 ? a.confidence : undefined);
       if (confidence) row.confidence = text(confidence);
       if (['point','building','parcel','range','candidate'].includes(a.precision) && Array.isArray(a.point) && a.point.length === 2 &&
@@ -135,7 +145,7 @@ export function buildSuggestionEvidence(contexts, addresses = [], reviews = [], 
   });
   const encoder = new TextEncoder();
   let size = encoder.encode(JSON.stringify(records)).length;
-  // Reserve room for the two coverage records, the question and request envelope.
+  // Reserve room for the coverage records and request envelope.
   function append(row) {
     const bytes = encoder.encode(JSON.stringify(row)).length + 1;
     if (records.length + contexts.length >= 2500 || size + bytes > 475000) return false;

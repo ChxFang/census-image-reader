@@ -1,6 +1,9 @@
 import "./geography/leaflet.js";
 import {fetchRoadNetwork,commonNodes,boundedRoute} from "./geography/road-network.js";
 import {boroughs,matchNYC,nycSource,addressKey,completeAddress,streetKey} from "./geography/nyc-addresses.js";
+import {districtColor,nearBlock} from "./geography/evidence-areas.js";
+import {createAreaView,precisionLabel,recordLink} from "./geography/area-view.js";
+import {addAddressLots} from "./geography/address-lots.js";
 
 const L = window.L;
 const asset = name => new URL("./geography/" + name, import.meta.url).href;
@@ -16,7 +19,6 @@ document.head.append(localStyle);
 const states = new Map();
 const lookupCache = new Map();
 const censusSource="https://geocoding.geo.census.gov/geocoder/Geocoding_Services_API.html";
-const color = ["#692a79","#0e6c71"];
 const element = (tag,text) => {
   const el = document.createElement(tag);
   if (text) el.textContent = text;
@@ -154,22 +156,6 @@ function saveMatch(key,result){
   }));}catch{/* Keep session results when storage is full or disabled. */}
 }
 
-function nearBlock(point,geometry){
-  const poly=geometry?.type==="Polygon"?geometry.coordinates[0]:null;
-  if(!poly?.length)return true;
-  const cos=Math.cos(point[1]*Math.PI/180);
-  let inside=false;
-  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
-    const a=poly[i],b=poly[j];
-    if((a[1]>point[1])!==(b[1]>point[1]) && point[0]<(b[0]-a[0])*(point[1]-a[1])/(b[1]-a[1])+a[0])inside=!inside;
-    const ax=(a[0]-point[0])*cos*111000,ay=(a[1]-point[1])*111000;
-    const dx=(b[0]-a[0])*cos*111000,dy=(b[1]-a[1])*111000;
-    const t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/(dx*dx+dy*dy||1)));
-    if(Math.hypot(ax+t*dx,ay+t*dy)<=30)return true;
-  }
-  return inside;
-}
-
 function censusClient(container, signal) {
   const frame = element("iframe");
   frame.setAttribute("sandbox","allow-scripts");
@@ -202,12 +188,12 @@ function censusClient(container, signal) {
   };
 }
 
-export function renderGenericMap(container,{contexts,addresses=[],onSelect,onLocated,signal}={}) {
+export function renderGenericMap(container,{contexts,addresses=[],onSelect,onLocated,onRecord,signal}={}) {
   const life = new AbortController();
   const context = contexts?.[0];
   container.replaceChildren();
   container.classList.add("geo-locator");
-  const inactive={destroy(){},select(){},clearCandidates(){},async whenLocated(){return [];},async showCandidate(){return {drawn:false,note:"Select an ED first."};}};
+  const inactive={destroy(){},select(){},clearCandidates(){},async whenLocated(){return [];},async showAreas(){return [];},async showCandidate(){return {drawn:false,note:"Select an ED first."};}};
   if (!context) return inactive;
   const notice = element("p","Finding the reference area…");
   const canvas = element("div");
@@ -241,11 +227,13 @@ export function renderGenericMap(container,{contexts,addresses=[],onSelect,onLoc
   const views=element("div");views.className="geo-views";
   const allButton=element("button","Show all matched addresses"),blockButton=element("button","Show historical block");
   for(const b of [allButton,blockButton]){b.type="button";b.hidden=true;views.append(b);}
-  container.append(notice,canvas,views,form,info,detail,attribution);
-  const map = L.map(canvas,{scrollWheelZoom:false,zoomControl:true,keyboard:true}).setView([38,-80],5);
+  const areasPanel=element("div");areasPanel.className="geo-area-legend";areasPanel.hidden=true;
+  const tileStatus=element("p");tileStatus.hidden=true;
+  container.append(notice,canvas,tileStatus,areasPanel,views,form,info,detail,attribution);
+  const map = L.map(canvas,{scrollWheelZoom:true,zoomControl:true,keyboard:true}).setView([38,-80],5);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{
     maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-  }).addTo(map);
+  }).on("tileerror",()=>{tileStatus.hidden=false;tileStatus.textContent="Some background street-map tiles could not load. The evidence layers and original record links remain available.";}).addTo(map);
   const markers = L.layerGroup().addTo(map);
   const outsideMarkers=L.layerGroup();
   const referenceLayers=L.featureGroup().addTo(map);
@@ -257,29 +245,39 @@ export function renderGenericMap(container,{contexts,addresses=[],onSelect,onLoc
     const p=map.getCenter();
     maps.href="https://www.google.com/maps/@?"+new URLSearchParams({api:"1",map_action:"map",center:p.lat+","+p.lng,zoom:String(map.getZoom())});
   });
-  function fit(bounds,maxZoom=17) {map.fitBounds(bounds,{padding:[24,24],maxZoom,animate:false});}
-  const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(()=>map.invalidateSize({pan:false}));
+  let pendingFit=null;
+  function fit(bounds,maxZoom=17) {
+    if(!canvas.clientWidth || !canvas.clientHeight){pendingFit={bounds,maxZoom};return;}
+    pendingFit=null;map.fitBounds(bounds,{padding:[24,24],maxZoom,animate:false});
+  }
+  const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(()=>{
+    map.invalidateSize({pan:false});if(pendingFit)fit(pendingFit.bounds,pendingFit.maxZoom);
+  });
   observer?.observe(canvas);
   let active = true, busy=false, countyId=null, state=context.state.toUpperCase(), client=null;
   let allPoints=[],latestResults=[],currentRun=null;
   const blockEvidence=context.blockEvidence;
+  const colorFor=ed=>districtColor(ed,contexts);
+  const areaView=createAreaView({L,map,panel:areasPanel,contexts,fit,life,
+    colorFor,onRecord,
+    getSearchBounds:async()=>{await ready;return active&&countyId?map.getBounds().pad(.15):null;}});
+  addAddressLots({L,map,container:views,reference:blockEvidence,contexts,colorFor,signal:life.signal,onRecord});
   function showBlock(){
     if(!referenceLayers.getLayers().length)return;
     outsideMarkers.remove();fit(referenceLayers.getBounds(),18);
   }
   if(blockEvidence?.block){
-    const outline=L.geoJSON(blockEvidence.block,{style:{color:"#655b52",weight:3,fillColor:"#fff9ea",fillOpacity:.11}}).addTo(referenceLayers);
+    map.createPane("historicalBlock").style.zIndex=375;
+    const outline=L.geoJSON(blockEvidence.block,{pane:"historicalBlock",style:{pane:"historicalBlock",color:"#655b52",weight:3,fillColor:"#fff9ea",fillOpacity:.11}}).addTo(referenceLayers);
     outline.bindTooltip(element("span","Block identified in the historical records · modern outline"));
     for(const f of blockEvidence.frontages||[]){
       if(!f.geometry||!contexts.some(c=>c.ed===f.ed))continue;
-      const i=contexts.findIndex(c=>c.ed===f.ed);
-      L.geoJSON(f.geometry,{style:{color:color[Math.max(0,i)%color.length],weight:6,opacity:.85}})
+      L.geoJSON(f.geometry,{style:{color:colorFor(f.ed),weight:6,opacity:.85}})
         .bindTooltip(element("span","ED "+f.ed+" · "+f.street+" · frontage named in the record")).addTo(referenceLayers);
     }
     const apartment=blockEvidence.namedApartment;
     if(apartment?.coordinates?.length===2&&contexts.some(c=>c.ed===apartment.ed)){
-      const ix=contexts.findIndex(c=>c.ed===apartment.ed);
-      L.circleMarker([apartment.coordinates[1],apartment.coordinates[0]],{color:"#fff",weight:2,radius:8,fillColor:color[Math.max(0,ix)%color.length],fillOpacity:1})
+      L.circleMarker([apartment.coordinates[1],apartment.coordinates[0]],{color:"#fff",weight:2,radius:8,fillColor:colorFor(apartment.ed),fillOpacity:1})
         .bindTooltip(element("span",apartment.address+" · ED "+apartment.ed))
         .bindPopup(element("p",apartment.address+" · ED "+apartment.ed+". "+(apartment.note||"Named in the ED description; marker is the modern address point.")))
         .addTo(referenceLayers);
@@ -289,9 +287,9 @@ export function renderGenericMap(container,{contexts,addresses=[],onSelect,onLoc
     const archival=element("p",blockEvidence.note||"The outline locates the historical block on modern streets. Its internal ED boundary remains uncertain.");
     container.insertBefore(archival,views);
     const key=element("div");key.className="geo-frontages";
-    for(const [i,c] of contexts.entries()){
+    for(const c of contexts){
       const names=(blockEvidence.frontages||[]).filter(f=>f.ed===c.ed).map(f=>f.street);
-      if(names.length){const span=element("span","ED "+c.ed+" · "+names.join(", "));span.style.setProperty("--ed-color",color[i%color.length]);key.append(span);}
+      if(names.length){const span=element("span","ED "+c.ed+" · "+names.join(", "));span.style.setProperty("--ed-color",colorFor(c.ed));key.append(span);}
     }
     container.insertBefore(key,views);
     for(const src of blockEvidence.sources||[]){
@@ -311,7 +309,7 @@ export function renderGenericMap(container,{contexts,addresses=[],onSelect,onLoc
     const marker=byAddress.get(address.id || address);
     if(marker) {if(outsideMarkers.hasLayer(marker))outsideMarkers.addTo(map);map.setView(marker.getLatLng(),Math.max(16,map.getZoom()));marker.openPopup();}
   }
-  function clearCandidates(){candidateGeneration++;candidateExtent=null;candidates.clearLayers();}
+  function clearCandidates(){candidateGeneration++;candidateExtent=null;candidates.clearLayers();areaView.clear();}
   async function showCandidate(candidate,onReview){
     const {street,fromStreet,toStreet}=candidate || {};
     if(!active || !countyId || [street,fromStreet,toStreet].some(n=>typeof n!=="string"||!n.trim()||n.length>100))
@@ -358,6 +356,8 @@ export function renderGenericMap(container,{contexts,addresses=[],onSelect,onLoc
     city.value=locality?.name || "";
     if(blockEvidence?.block) {
       notice.textContent="Historical block · current street geography. The original records identify the block shown here.";
+    } else if(areaView.hasAreas()){
+      notice.textContent="Map centered on the cited evidence.";
     } else if(locality?.point) {
       map.setView([locality.point[1],locality.point[0]],13);
       notice.textContent=locality.label+" · Locality named in the "+locality.source+". The map opens at its 2020 reference point.";
@@ -388,25 +388,29 @@ export function renderGenericMap(container,{contexts,addresses=[],onSelect,onLoc
     for(const group of grouped.values()){
       const {point,address,status,matchedAddress,outsideBlock}=group[0];
       const different=new Set(group.map(r=>r.address.ed)).size>1;
-      const ix=contexts.findIndex(c=>c.ed===address.ed);
       const marker=L.circleMarker([point[1],point[0]],{radius:7,weight:2,color:"#fff",
-        fillColor:different?"#483d48":color[Math.max(0,ix)%color.length],fillOpacity:.92}).addTo(outsideBlock?outsideMarkers:markers);
-      const popup=element("div");
-      popup.append(element("p",matchedAddress),element("p",status));
+        fillColor:different?"#483d48":colorFor(address.ed),fillOpacity:.92}).addTo(outsideBlock?outsideMarkers:markers);
+      const popup=element("div");popup.className="geo-area-popup";
+      popup.append(element("strong",matchedAddress || [address.house || address.number,address.street].filter(Boolean).join(" ")),element("p",status));
       if(outsideBlock)popup.append(element("p","Outside the documented block. Check the historical address."));
       for(const item of group){
-        const a=item.address,link=element("button","ED "+a.ed+" · View record");
+        const a=item.address,link=element("button",[a.house || a.number,a.street].filter(Boolean).join(" ")+" · ED "+a.ed);
         link.type="button";link.addEventListener("click",()=>onSelect?.(a));popup.append(link);
+        popup.append(element("p",precisionLabel[item.precision] || "Modern reference location"));
+        const refs=element("ul");refs.className="geo-evidence-list";
+        for(const ref of a.refs?.length?a.refs:[a]){
+          const li=element("li");li.append(recordLink({...ref,ed:a.ed},onRecord));refs.append(li);
+        }
+        popup.append(refs);
         byAddress.set(a.id||a,marker);
       }
       marker.bindPopup(popup).bindTooltip(element("span",String(address.house||address.number||"")+" "+address.street));
-      if(group.length===1)marker.on("click",()=>onSelect?.(address));
     }
     allPoints=[...grouped.values()].map(([r])=>[r.point[1],r.point[0]]);
     allButton.hidden=allPoints.length===0;
   }
   function fitMatches(points){
-    if(blockEvidence?.block||!points.length)return;
+    if(blockEvidence?.block||areaView.hasAreas()||!points.length)return;
     let focus=points;
     if(boroughs[countyId]&&points.length>=5){
       const median=numbers=>numbers.sort((a,b)=>a-b)[Math.floor(numbers.length/2)];
@@ -501,5 +505,5 @@ export function renderGenericMap(container,{contexts,addresses=[],onSelect,onLoc
     }finally{if(active){busy=false;locate.disabled=false;city.disabled=false;locate.textContent="Locate addresses again";}}
   }
   form.addEventListener("submit",event=>{event.preventDefault();startLookup();},{signal:life.signal});
-  return {destroy,select,showCandidate,clearCandidates,async whenLocated(){await ready;return currentRun||latestResults;}};
+  return {destroy,select,showCandidate,clearCandidates,showAreas:areaView.showAreas,async whenLocated(){await ready;return currentRun||latestResults;}};
 }

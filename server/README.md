@@ -33,7 +33,7 @@ $env:PROJECT_ACCESS_TOKEN = [Net.NetworkCredential]::new('', (Read-Host 'Separat
 node server/local.mjs
 ```
 
-The default model is `gpt-4.1`. Set `OPENAI_MODEL` before starting the server to select an account-enabled model that supports image input and structured JSON via the Responses API. An internet connection is required to retrieve scans and contact the model provider. Project mode allows up to 60 requests per minute per running local service; this is a rate limit, not a financial cap.
+Visitors can choose GPT-6.2 Astra, GPT-6.2 Sol, GPT-6.1 Terra or GPT-4.1 for each analysis action. The reader initially selects GPT-6.2 Astra. The personal or project API account must have access to the selected model. A successful response confirms the requested model. Earlier clients that omit the model use `OPENAI_MODEL`, which defaults to `gpt-4.1`. The service accepts the same four model IDs in either mode. The local project rate limit is 60 requests per minute.
 
 To use an existing team server, run the same command on that machine. Connect using your team's normal SSH access and forward the service to your own loopback address:
 
@@ -46,8 +46,8 @@ Then open `http://127.0.0.1:8787/` on your own computer. Only the loopback inter
 ## What a request does
 
 - `GET /health` reports which analysis modes are configured.
-- `POST /analyze-page` reads a single selected NARA population schedule. The result includes the sheet number, ED seen in the header when legible, handwritten address entries, printed line references, reading uncertainty and page status. Blank sheets, supplemental pages and illegible entries stay distinguishable. A failed request does not mark a page as read.
-- `POST /suggest` reviews the evidence supplied for a disputed area. Each suggested course includes supporting evidence IDs. When a cited original description identifies a bounded street segment, the service checks that the street and both cross streets appear in that description. The reader can then look for a corresponding modern centerline. That line approximates the historical course. An uncertain segment can retain a written assessment and empty street fields. The model supplies no geographic coordinates.
+- `POST /analyze-page` reads one selected NARA population schedule. It returns the ED and sheet as printed when legible, transcribed addresses, their printed line numbers, reading uncertainty and page status. When the model can locate a written address on the original image, it also returns a rectangle as normalized x, y, width and height from the upper left. An empty rectangle leaves the citation at the page or line level.
+- `POST /suggest` compares the linked historical description scans and schedule evidence for the selected EDs. An area must cite specific evidence for its ED. The reader can display the approximate extent of at least three distinct located addresses, an entire block that a project source documents, or a closed course named in an archival description and matched to modern streets. The service checks citations, ED membership and the order of the named streets. The map derives the coordinates from its own geographic data. A source can establish a frontage or a corner while leaving the interior division unresolved.
 
 Each POST uses the credential for the chosen mode. Failed requests are returned to the reader without automatically trying another credential.
 

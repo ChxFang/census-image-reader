@@ -1,7 +1,11 @@
 import {getContext} from './catalog.js';
 import {getSources} from './sources.js?v=20261201-3';
-import {analyzeAddresses, suggestBoundary, getDefaultEndpoint, getCachedAnalysis, serviceUrl} from './analysis.js?v=20261201-3';
-import {renderGenericMap} from './geography.js?v=20261201-3';
+import {analyzeAddresses, suggestBoundary, getDefaultEndpoint, getCachedAnalysis, getLegacyAnalysis} from './analysis.js?v=20261201-4';
+import {renderGenericMap} from './geography.js?v=20261201-4';
+import {streetKey} from './geography/nyc-addresses.js';
+import {districtColor} from './geography/evidence-areas.js';
+import {MODEL_OPTIONS, DEFAULT_MODEL} from './models.js';
+import {accessControls} from './access-controls.js';
 import {isManhattan645, loadManhattan645, reviewTranscriptions} from './case-review.js';
 import {buildSuggestionEvidence} from './suggestion-evidence.js';
 
@@ -17,7 +21,7 @@ const cleanED = ed => String(ed||'').toUpperCase();
 const ctxFor = ed => state.contexts.find(c=>cleanED(c.ed)===cleanED(ed));
 const currentCtx = () => ctxFor(state.sourceEd) || state.contexts[0];
 const addressName = a => [a.number,a.street].filter(Boolean).join(' ') || 'Unclear address';
-const shade = ed => state.pilot ? (cleanED(ed).endsWith('A')?color[1]:color[0]) : color[Math.max(0,state.contexts.findIndex(c=>cleanED(c.ed)===cleanED(ed)))%2];
+const shade = ed => districtColor(ed,state.contexts);
 
 function safeLink(url) {
   if (!url) return null;
@@ -30,8 +34,8 @@ function external(label,url) {
   const link=node('a',label);const href=safeLink(url);
   if(href){link.href=href;link.target='_blank';link.rel='noopener noreferrer';} return link;
 }
-function setStatus(message,kind='info') {
-  const status=$('analysis-status');
+function setStatus(message,kind='info',stage='analysis') {
+  const status=$(stage+'-status');
   status.hidden=!message;status.dataset.kind=kind;status.textContent=message;
 }
 function recordLabel(r) {
@@ -93,9 +97,15 @@ function renderScan(){
   const ticket=++state.scanRequest,list=sourceList(ctx);
   state.page=Math.min(Math.max(state.page,1),Math.max(list.length,1));
   const src=list[state.page-1]||{}, group=state.sources.get(ctx.ed)?.[state.tab];
-  $('test-target').textContent='Test one page checks ED '+ctx.ed+', schedule image '+testPage(ctx)+'. Full analysis checks '+state.contexts.reduce((sum,c)=>sum+c.pages.length,0)+' images and reuses completed readings on this device.';
+  $('test-target').textContent='Selected page: '+ctx.ed+', image '+testPage(ctx)+'. All schedules: '+state.contexts.reduce((sum,c)=>sum+c.pages.length,0)+' images. Saved readings from the selected model are reused.';
   const image=safeLink(src.image),url=safeLink(src.url||group?.url);
-  if(state.caseData&&isManhattan645(ctx))$('test-target').textContent='Test page: ED '+ctx.ed+', schedule image '+testPage(ctx)+'. The checked address columns are available below. To compare a fresh AI reading of this page, select the checkbox.';
+  const visibleRefs=pageAddressRefs(ctx);
+  const pageAddresses=$('scan-addresses');
+  pageAddresses.replaceChildren();pageAddresses.hidden=!visibleRefs.length;
+  if(visibleRefs.length){
+    pageAddresses.append(node('strong','Addresses on this page'));
+    for(const {address,ref} of visibleRefs)pageAddresses.append(button(addressName(address)+(ref.line?' · line '+ref.line:''),()=>selectAddress(address,ref),'record-link'));
+  }
   $('page-controls').hidden=list.length<2;
   $('page').replaceChildren(...list.map((p,i)=>option(i+1,(state.tab==='schedule'?'Image ':'Frame ')+(i+1)+' of '+list.length)));
   $('page').value=state.page;
@@ -129,13 +139,21 @@ function renderScan(){
       if(cleanED(ed)===cleanED(ctx.ed))selected=box;
     }
     if(state.tab==='description')for(const r of regs){if(!r.ed||ctxFor(r.ed))mark([r.x,r.y,r.w,r.h],shade(r.ed)===color[1]?'a':'b',r.ed);}
-    if(state.tab==='schedule'&&state.ref?.rowBox)mark(state.ref.rowBox,'row',ctx.ed);
-    focusBox=state.ref?.rowBox || (union?[union[0],union[1],union[2]-union[0],union[3]-union[1]]:selected);
+    if(state.tab==='schedule'){
+      for(const {ref} of visibleRefs)if(ref.rowBox?.length===4)mark(ref.rowBox,'row',ctx.ed);
+      if(state.ref?.rowBox?.length===4)mark(state.ref.rowBox,'row',ctx.ed);
+      focusBox=state.ref?.rowBox?.length===4?state.ref.rowBox:null;
+    }else focusBox=union?[union[0],union[1],union[2]-union[0],union[3]-union[1]]:selected;
     $('focus-entry').hidden=!focusBox;$('focus-entry').textContent=state.tab==='schedule'?'Focus row':'Focus entry';
     if(focusBox)scan.focus(focusBox);
   };
   img.onerror=()=>{if(ticket===state.scanRequest)$('scan-status').textContent='The image could not load.'+(url?' Open the archive source below to inspect it.':'');};
   img.src=image;
+}
+function pageAddressRefs(ctx){
+  if(state.tab!=='schedule')return [];
+  return state.addresses.filter(a=>a.ed===ctx.ed).flatMap(address=>address.refs.filter(r=>r.page===state.page).map(ref=>({address,ref})))
+    .sort((a,b)=>parseInt(a.ref.line)-parseInt(b.ref.line));
 }
 
 const SVG='http://www.w3.org/2000/svg';
@@ -205,7 +223,7 @@ function renderBlock(reset=true){
   $('map-canvas').replaceChildren(svg);if(reset)mapCam.size(width,height);
 }
 function showPilotBoundary(){
-  const box=$('boundary-info');box.hidden=!state.boundary;box.replaceChildren();if(!state.boundary)return;
+  const box=$('pilot-boundary-notes');box.hidden=!state.boundary;box.replaceChildren();if(!state.boundary)return;
   box.append(node('h3','Candidate boundary · review required'),node('p',state.pilot.boundary.note));
   const list=node('ul');
   for(const [i,s] of state.pilot.boundary.segments.entries()){
@@ -217,16 +235,18 @@ function showPilotBoundary(){
 }
 function setupMap(){
   state.generic?.destroy();state.generic=null;
-  $('generic-map').replaceChildren();$('generic-map').hidden=!!state.pilot;$('pilot-map').hidden=!state.pilot;
+  $('generic-map').replaceChildren();$('generic-map').hidden=false;$('pilot-map').hidden=!state.pilot;$('lot-diagram').hidden=!state.pilot;
   $('boundary-info').replaceChildren();$('boundary-info').hidden=true;
-  if(!state.pilot){state.generic=renderGenericMap($('generic-map'),{contexts:state.contexts,addresses:state.addresses,onSelect:a=>selectAddress(a,a.refs?.[0]),onLocated:results=>{
+  state.generic=renderGenericMap($('generic-map'),{contexts:state.contexts,addresses:state.addresses,onSelect:a=>selectAddress(a,a.refs?.[0]),onRecord:openCitation,onLocated:results=>{
     for(const r of results){
       if(!r.address)continue;
       Object.assign(r.address,{point:r.point||null,precision:r.point?r.precision||'range':'unlocated',locationSource:r.source||'',
         outsideBlock:!!r.outsideBlock,locationNote:[r.matchedAddress,r.status,r.outsideBlock?'Outside the documented historical block.':''].filter(Boolean).join('. ')});
     }
     renderTable();
-  }});return;}
+  }});
+  if(!state.pilot)return;
+  state.boundary=state.contexts.length===2;
   $('color-key').replaceChildren(...state.contexts.map(c=>{const key=node('span',null,'key'),swatch=node('i');swatch.style.background=shade(c.ed);key.append(swatch,document.createTextNode(c.ed));return key;}));
   $('precision-key').replaceChildren(...[['●','Address point'],['□','Lot'],['△','Address range'],['▧','Possible historic lots']].map(([symbol,text])=>{const e=node('span');e.append(node('b',symbol),document.createTextNode(text));return e;}));
   $('google').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([...state.pilot.center].reverse().join(','));
@@ -256,7 +276,8 @@ function groupAddresses(input){
 function selectAddress(a,ref){
   state.selection=a;
   if(ref){switchTab('schedule',{ed:a.ed,page:ref.page,ref});}
-  if(state.pilot)renderBlock(false);else state.generic?.select(a);
+  if(state.pilot)renderBlock(false);
+  state.generic?.select(a);
   const box=$('selection');box.hidden=false;box.replaceChildren(node('h3',addressName(a)+' · ED '+a.ed));
   box.append(node('p',[precisionText[a.precision]||a.precision,a.locationNote||a.note].filter(Boolean).join('. ')));
   if(ref?.note&&ref.note!==a.locationNote)box.append(node('p',ref.note));
@@ -278,7 +299,7 @@ function renderTable(){
     if(a.refs.length>1)record.append(document.createTextNode(' · '+a.refs.length+' entries'));
     tr.append(name,node('td',a.ed),evidence,record);rows.push(tr);
   }
-  if(!rows.length){const tr=node('tr'),td=node('td',query?'No addresses match this search.':'Open Analyze addresses to read the schedules for this district.');td.colSpan=4;tr.append(td);rows.push(tr);}
+  if(!rows.length){const tr=node('tr'),td=node('td',query?'No addresses match this search.':'Read one page or all pages to extract the street names and house numbers.');td.colSpan=4;tr.append(td);rows.push(tr);}
   $('evidence-body').replaceChildren(...rows);
 }
 function reviewMap(){return new Map(state.reviews.map(p=>[cleanED(p.ed)+'/'+(p.number||p.page),p]));}
@@ -307,19 +328,27 @@ function renderSources(){
   for(const s of state.pilot?.sources||[])add(s.name,s.url);
   for(const s of state.caseData?.blockEvidence?.sources||[])add(s.name,s.url);
 }
-function setAnalysisOpen(open){
-  $('analysis').hidden=!open;$('show-analysis').setAttribute('aria-expanded',String(open));$('show-analysis').textContent=open?'Close analysis options':'Analyze addresses';
+const credentials=accessControls(getDefaultEndpoint());
+const modelName=id=>MODEL_OPTIONS.find(m=>m.id===id)?.label||id;
+function setupModels(){
+  for(const id of ['extraction-model','boundary-model']){
+    const field=$(id);field.replaceChildren(...MODEL_OPTIONS.map(m=>option(m.id,m.label)));
+    let saved;try{saved=localStorage.getItem('census-reader.'+id);}catch{}
+    field.value=MODEL_OPTIONS.some(m=>m.id===saved)?saved:DEFAULT_MODEL;
+    field.addEventListener('change',()=>{
+      try{localStorage.setItem('census-reader.'+id,field.value);}catch{}
+      if(id==='extraction-model'){
+        $('test-result').hidden=true;setStatus('');refreshReadings();
+      }else{
+        state.generic?.clearCandidates();$('boundary-info').hidden=true;setStatus('','info','boundary');
+      }
+    });
+  }
 }
-function apiMode(){return document.querySelector('input[name=mode]:checked').value;}
 function testPage(ctx){
   if(state.tab==='schedule')return state.page;
   if(state.pilot&&cleanED(ctx.ed).endsWith('A')&&!new URLSearchParams(location.search).has('page'))return 3;
   return ctx.selectedPage||1;
-}
-function updateMode(){
-  const own=apiMode()==='personal';$('credential-label').textContent=own?'Personal OpenAI API key':'Project access code';
-  $('credential').required=true;$('credential').value='';
-  $('api-notice').textContent=own?'The selected analysis service receives your key for this request and sends the selected census images to OpenAI. Your OpenAI account is billed. Only use a service you trust.':'New analysis uses the selected service’s project account. A team access code is required. Browsing saved evidence uses no AI credits.';
 }
 function showTestResult(result,caption){
   const box=$('test-result');box.hidden=false;box.replaceChildren(node('h3',caption));
@@ -330,15 +359,59 @@ function showTestResult(result,caption){
   for(const p of result.pages||[])if(p.note)list.append(node('li',(p.sheet||'Image '+(p.number||p.page))+' · '+p.note));
   box.append(list);
 }
-function applyAnalysis(result){
-  setReadings(result);
+async function refreshReadings(){
+  const ticket=state.request,rev=(state.readVersion||0)+1;
+  state.readVersion=rev;
+  const contexts=state.contexts,model=$('extraction-model').value;
+  const cached=await getCachedAnalysis(contexts,model);
+  if(ticket!==state.request||rev!==state.readVersion)return;
+  const legacy=state.legacy;
+  if(state.pilot){
+    state.addresses=state.pilot.addresses.filter(a=>ctxFor(a.ed)).map(normalAddress);
+    for(const a of state.addresses){
+      a.verifiedLocation=true;a.locationSource=a.locationSource||state.pilot.sources?.find(s=>/addresspoint/i.test(s.name))?.url||'Curated Brooklyn address evidence';
+      for(const r of a.refs)r.verified=true;
+    }
+    state.reviews=state.pilot.pages.filter(s=>ctxFor(s.ed));
+    $('previous-readings').hidden=true;
+  }else setReadings(cached,legacy);
+  if(state.caseData||state.pilot){
+    const key=(a,r)=>[a.ed,streetKey(a.street),a.number,r.page,String(r.line)].join('|');
+    const boxes=new Map();
+    for(const a of cached.addresses)for(const r of a.refs){
+      if(r.rowBox?.length===4)boxes.set(key(a,r),r.rowBox);
+    }
+    for(const a of state.addresses)for(const r of a.refs){
+      const box=boxes.get(key(a,r));
+      if(r.verified&&box&&!r.rowBox?.length)r.rowBox=box;
+    }
+  }
+  const info=$('model-cache-info');
+  info.replaceChildren(node('span',cached.pages.length?cached.pages.length+' saved page readings available for this selection.':'No saved page readings for this model.'));
+  if(model!=='gpt-4.1'&&legacy?.pages?.length){
+    info.append(document.createTextNode(' '),button('Open earlier readings ('+legacy.pages.length+' pages)',()=>{
+      $('extraction-model').value='gpt-4.1';$('extraction-model').dispatchEvent(new Event('change'));
+    },'record-link'));
+  }else if(cached.pages.some(p=>p.model===null))info.append(document.createTextNode(' Earlier saved pages have no recorded model.'));
+  if(state.pilot||state.caseData)info.append(document.createTextNode(' The evidence table also includes readings checked against the originals.'));
+  const panel=$('model-readings');panel.hidden=!(cached.pages.length&&(state.caseData||state.pilot));
+  if(!panel.hidden){
+    panel.querySelector('summary').textContent='Inspect model readings ('+cached.pages.length+' pages)';
+    const list=panel.querySelector('div');list.replaceChildren();
+    for(const a of cached.addresses)for(const r of a.refs){
+      list.append(button(addressName(a)+' · '+a.ed+' · '+recordLabel(r),()=>openRecord('schedule',r),'record-link'));
+    }
+  }
   state.selection=null;$('selection').hidden=true;
-  renderPages();renderTable();setupMap();
+  setStatus('','info','boundary');renderPages();renderTable();setupMap();renderScan();
 }
-function setReadings(result){
+function setReadings(result,legacy){
   const merged=state.caseData?reviewTranscriptions(state.contexts,result,state.caseData):result;
   state.addresses=groupAddresses(merged?.addresses||[]);state.reviews=merged?.pages||[];
-  const conflicts=merged?.conflicts||[],panel=$('previous-readings');
+  const allConflicts=[...(merged?.conflicts||[])];
+  if(state.caseData&&legacy?.pages?.length)allConflicts.push(...reviewTranscriptions(state.contexts,legacy,state.caseData).conflicts);
+  const conflicts=[...new Map(allConflicts.map(r=>[JSON.stringify([r.ed,r.page,r.line,r.street,r.number]),r])).values()];
+  const panel=$('previous-readings');
   state.conflicts=conflicts;
   panel.hidden=!conflicts.length;panel.open=false;
   panel.querySelector('summary').textContent='Previous AI readings to check ('+conflicts.length+')';
@@ -351,6 +424,13 @@ function setReadings(result){
 function openRecord(tab,r){
   switchTab(tab,{ed:r.ed,page:r.page||1,ref:tab==='schedule'?r:null});
   $('archive-heading').scrollIntoView({block:'nearest'});
+}
+function openCitation(r){
+  if(r.type==='description'){openRecord('description',r);return;}
+  if(['historical_map_note','documented_block'].includes(r.type)){openRecord('map',r);return;}
+  const a=state.addresses.find(a=>a.ed===r.ed&&a.street===r.street&&String(a.number)===String(r.houseNumber??r.number));
+  const ref=a?.refs.find(ref=>ref.page===r.page&&ref.line===r.line);
+  if(ref)selectAddress(a,ref);else openRecord('schedule',r);
 }
 function renderCaseEvidence(){
   const box=$('case-evidence');box.replaceChildren();box.hidden=!state.caseData;
@@ -372,29 +452,36 @@ function renderCaseEvidence(){
   p.append(button('View the 1940 block map',()=>openRecord('map',{ed,page:1}),'record-link'));box.append(p);
   const atlas=state.caseData.blockEvidence.sources.find(s=>/Bromley/i.test(s.name));
   if(atlas){const lots=node('p');lots.append(external('Inspect the 1930 lots and buildings on Bromley plate 29',atlas.url));box.append(lots);}
-  box.append(button('Ask AI about this boundary',openSuggestionForm,'secondary'));
 }
 function evidenceForSuggestion(){
   return buildSuggestionEvidence(state.contexts,state.addresses,state.reviews,state.sources,state.conflicts||[]);
 }
-function displaySuggestion(result,rows){
-  state.generic?.clearCandidates?.();
+async function displaySuggestion(result,rows,controller){
+  const map=state.generic,ticket=state.request;
+  map?.clearCandidates();
   const box=$('boundary-info');box.hidden=false;
-  box.replaceChildren(node('h3',result.segments?.length?'Candidate boundary · review required':'Boundary evidence'),node('p',result.assessment||'Review the cited evidence.'));
+  const reports=await map.showAreas(result.areas||[],rows);
+  if(ticket!==state.request||controller.signal.aborted||map!==state.generic)return;
+  const drawn=reports.filter(r=>r.drawn);
+  box.replaceChildren(node('h3',(drawn.length?'Proposed area':'Boundary evidence')+' · '+modelName(result.model)));
+  const summary=node('details'),body=node('div');
+  summary.append(node('summary','Model assessment and original records'),body);box.append(summary);
+  if(!drawn.length)summary.open=true;
+  body.append(node('p',result.assessment||'Review the cited records.'));
   function cite(item,id){
     const r=rows.find(row=>row.id===id);if(!r)return;
-    const tab=r.type==='description'?'description':r.type==='historical_map_note'?'map':'schedule';
-    const label=tab==='description'?'ED description · '+r.ed+' · frame '+r.page:tab==='map'?'Historical map · '+r.ed:r.type==='coverage'?'Page review · '+r.ed:r.ed+' · '+recordLabel(r);
+    const tab=r.type==='description'?'description':['historical_map_note','documented_block'].includes(r.type)?'map':'schedule';
+    const label=tab==='description'?'ED description · '+r.ed+' · image '+r.page:tab==='map'?'Historical map · '+r.ed:r.type==='coverage'?'Page review · '+r.ed:r.ed+' · '+recordLabel(r);
     item.append(document.createTextNode(' '),button(label,()=>{
       if(r.type==='coverage'){const pages=$('page-list').parentElement;pages.open=true;pages.scrollIntoView({block:'nearest'});}
-      else openRecord(tab,r);
+      else openCitation(r);
     },'record-link'));
   }
   for(const reading of result.readings||[]){
-    const p=node('p',(reading.ed?reading.ed+' · ':'')+reading.quote);cite(p,reading.evidenceId);box.append(p);
+    const p=node('p',(reading.ed?reading.ed+' · ':'')+reading.quote);cite(p,reading.evidenceId);body.append(p);
   }
   for(const observation of result.observations||[]){
-    const p=node('p',observation.description);for(const id of observation.evidenceIds||[])cite(p,id);box.append(p);
+    const p=node('p',observation.description);for(const id of observation.evidenceIds||[])cite(p,id);body.append(p);
   }
   const list=node('ul');
   for(const s of result.segments||[]){
@@ -417,81 +504,77 @@ function displaySuggestion(result,rows){
     }
     list.append(li);
   }
-  box.append(list);for(const issue of result.unresolved||[])box.append(node('p',issue));
-  box.scrollIntoView({block:'nearest'});
+  body.append(list);for(const issue of result.unresolved||[])body.append(node('p',issue));
+  const message=drawn.length?drawn.length+' proposed '+(drawn.length===1?'area drawn':'areas drawn')+' on the map. Select a marker to see its census entry.':
+    'No supported polygon could be drawn. Review the address markers and the cited records below.';
+  setStatus(message,'info','boundary');
+  $('map-heading').scrollIntoView({block:'nearest'});
+}
+
+function lockJob(busy,stage){
+  for(const id of ['run','test-one','suggest','compare','source-ed','extraction-model','boundary-model','fresh-page','api-access'])$(id).disabled=busy;
+  $('cancel').hidden=!(busy&&stage==='analysis');$('cancel-boundary').hidden=!(busy&&stage==='boundary');
+}
+async function waitForMatches(map,signal){
+  signal.throwIfAborted();
+  let onAbort;
+  try{
+    await Promise.race([map.whenLocated(),new Promise((_,reject)=>{
+      onAbort=()=>reject(signal.reason);signal.addEventListener('abort',onAbort,{once:true});
+    })]);
+  }finally{signal.removeEventListener('abort',onAbort);}
 }
 async function submitAI(event){
-  event.preventDefault();if(state.job)return;
-    const submitter=event.submitter||$('test-one'),action=submitter.value;
-    const endpoint=$('endpoint'),credential=$('credential');
-    for(const field of [endpoint,credential])field.removeAttribute('aria-invalid');
-    endpoint.value=endpoint.value.trim()||getDefaultEndpoint();
-    const opt={mode:apiMode(),endpoint:endpoint.value,key:credential.value.trim()};
-    function invalid(field,message){
-      setStatus(message,'error');field.setAttribute('aria-invalid','true');
-      field.setAttribute('aria-describedby','analysis-status');field.focus();
-    }
-    try {serviceUrl(opt.endpoint,'/analyze-page');}
-    catch(err){invalid(endpoint,err.message);return;}
-  const controller=new AbortController();state.job=controller;
-  const ticket=state.request;$('cancel').hidden=false;
-    const originalLabel=submitter.textContent,started=Date.now();
-    const runningLabel=action==='suggest'?'Reviewing evidence':action==='test'?'Reading image':'Reading schedules';
-    submitter.textContent=runningLabel+'…';
-    const timer=setInterval(()=>{submitter.textContent=runningLabel+'… '+Math.floor((Date.now()-started)/1000)+' s';},1000);
-    $('test-result').hidden=true;
-  for(const id of ['run','test-one','run-suggest','suggest','show-analysis','compare','source-ed'])$(id).disabled=true;
+  event.preventDefault();if(state.job||!state.contexts.length)return;
+  const boundary=event.currentTarget.id==='boundary-form', stage=boundary?'boundary':'analysis', one=!boundary&&event.submitter?.value==='test';
+  const model=$(boundary?'boundary-model':'extraction-model').value;
+  const controller=new AbortController(),ticket=state.request;
+  state.job=controller;lockJob(true,stage);$('credential').removeAttribute('aria-invalid');
+  const notify=(message,kind='info')=>{if(ticket===state.request)setStatus(message,kind,stage);};
   try{
-    if(action==='suggest'){
-      setStatus('Comparing the original descriptions and available address matches.');
-      if(state.generic?.whenLocated)await Promise.race([state.generic.whenLocated(),new Promise(resolve=>setTimeout(resolve,3000))]);
-      controller.signal.throwIfAborted();
+    const opt={...await credentials(),model,signal:controller.signal};
+    controller.signal.throwIfAborted();
+    if(boundary){
+      if(!state.addresses.some(a=>a.street)&&!state.contexts.some(c=>c.blockEvidence?.block)){
+        notify('Read a schedule page in Step 1 to provide street and house-number evidence.');return;
+      }
+      if(!opt.key){const error=new Error(opt.mode==='personal'?'Enter your OpenAI API key above to request a polygon.':'Enter the team access code above to request a polygon.');error.field='credential';throw error;}
+      notify('Locating schedule addresses for the polygon.');
+      await waitForMatches(state.generic,controller.signal);controller.signal.throwIfAborted();
       const evidence=evidenceForSuggestion();
-      if(!evidence.some(r=>r.type!=='coverage'))throw new Error('Open an original description or read schedule pages first.');
-      setStatus('Comparing the available evidence…');
-      const question=$('question').value.trim()||'Which ED boundary segments can the supplied records support? Identify conflicts and uncertain locations.';
-      const result=await suggestBoundary({...opt,context:state.contexts[0],districts:state.contexts.map(c=>c.ed),evidence,question,signal:controller.signal});
-      if(ticket===state.request){displaySuggestion(result,evidence);setStatus('Suggestion ready. Open each cited record to check it.');}return;
+      if(!evidence.some(r=>r.street||r.type==='description'))throw new Error('This district has no address or description evidence to map.');
+      notify('Reviewing the addresses and original ED descriptions with '+modelName(model)+'…');
+      const result=await suggestBoundary({...opt,context:state.contexts[0],districts:state.contexts.map(c=>c.ed),evidence});
+      if(ticket===state.request&&!controller.signal.aborted)await displaySuggestion(result,evidence,controller);
+      return;
     }
-    const one=action==='test';let contexts=state.contexts;
+    let contexts=state.contexts;
     if(one){
-      const c=currentCtx(),n=testPage(c);
-      const page=c.pages.find(p=>p.number===n)||c.pages[n-1];if(!page)throw new Error('No schedule image is available for this test.');
+      const c=currentCtx(),n=testPage(c),page=c.pages.find(p=>p.number===n);
+      if(!page)throw new Error('The selected schedule image is unavailable.');
       switchTab('schedule',{ed:c.ed,page:n});contexts=[{...c,pages:[page]}];
     }
-    setStatus(one?'Reading the selected schedule image…':'Reading the selected districts…');
-    const forceRead=one&&$('fresh-page').checked;
-    if(!forceRead&&state.caseData){
-      const checked=new Map(state.caseData.verifiedPages.filter(p=>p.complete).map(p=>[p.ed+'/'+p.page,p]));
-      if(one){
-        const c=contexts[0],page=checked.get(c.ed+'/'+c.pages[0].number);
-        if(page){
-          const entries=page.entries.map(r=>({...r,ed:page.ed,page:page.page,sheet:page.sheet}));
-          showTestResult({addresses:entries,pages:[page]},'Reading checked against the original');
-        }
-      }
-      contexts=contexts.map(c=>({...c,pages:c.pages.filter(p=>!checked.has(c.ed+'/'+p.number))})).filter(c=>c.pages.length);
-      if(!contexts.length){setStatus('Showing the checked address columns. No new AI request was sent.');return;}
-    }
-    const result=await analyzeAddresses({...opt,contexts,forceRead,signal:controller.signal,onProgress:progress=>{if(ticket===state.request)setStatus([progress.message,progress.total?progress.done+' / '+progress.total:null].filter(Boolean).join(' · '));}});
+    $('test-result').hidden=true;
+    notify('Reading schedules with '+modelName(model)+'…');
+    const result=await analyzeAddresses({...opt,contexts,forceRead:one&&$('fresh-page').checked,onProgress:progress=>notify(progress.message+' '+progress.done+' / '+progress.total)});
     if(ticket!==state.request)return;
-    if(one||state.pilot){
-      showTestResult(result,one?'AI page reading':'AI reading of selected schedules');
-      if(one&&state.caseData&&reviewTranscriptions(state.contexts,result,state.caseData).conflicts.length){
-        $('test-result').append(node('p','This AI reading conflicts with the original address columns. The map uses the checked reading. See Previous AI readings to check for the individual entries.'));
-      }
-    }
-    if(!state.pilot)applyAnalysis((await getCachedAnalysis(state.contexts))||result);
-      setStatus(result.cachedPages===result.pages.length?'Opened the saved reading. No new AI request was sent.':'Analysis finished. Review the readings against the original records.');
+    if(one)showTestResult(result,'Page reading · '+modelName(model));
+    await refreshReadings();
+    notify(result.cachedPages===result.pages.length?'Showing saved readings for this model selection. No new AI request was sent.':
+      'Extraction complete. Select a house number to inspect its census page.');
   }catch(err){
     if(ticket!==state.request)return;
-      const canceled=controller.signal.aborted;
-      if(err?.field==='credential'&&!canceled)invalid(credential,err.message);
-      else setStatus(canceled?'Analysis canceled. Completed page readings are kept on this device.':(err?.message||'The analysis service could not complete the request.'),canceled?'info':'error');
-    if(!state.pilot){const partial=await getCachedAnalysis(state.contexts).catch(()=>null);if(partial?.pages?.length&&ticket===state.request)applyAnalysis(partial);}
+    const canceled=controller.signal.aborted;
+    if(!boundary){
+      await refreshReadings().catch(()=>{});
+      if(ticket!==state.request)return;
+    }
+    notify(canceled?(boundary?'Polygon request canceled.':'Reading stopped. Completed pages are saved on this browser.'):(err?.message||'The request could not be completed.'),canceled?'info':'error');
+    if(err?.field==='credential'&&!canceled){
+      $('api-access').disabled=false;$('credential').setAttribute('aria-invalid','true');$('credential').focus();
+    }
   }finally{
-      clearInterval(timer);submitter.textContent=originalLabel;
-      if(state.job===controller){state.job=null;$('cancel').hidden=true;$('credential').value='';for(const id of ['run','test-one','run-suggest','suggest','show-analysis','compare','source-ed'])$(id).disabled=false;}
+    if(state.job===controller){lockJob(false);state.job=null;}
   }
 }
 
@@ -502,7 +585,8 @@ function comparisonId(c){
   return suffix?suffix[1]+(suffix[2]==='A'?'B':'A'):'';
 }
 async function load(){
-  const ticket=++state.request;state.job?.abort();state.generic?.destroy();state.generic=null;
+  const ticket=++state.request;state.job?.abort();state.job=null;lockJob(false);state.generic?.destroy();state.generic=null;
+  $('workspace').hidden=true;
   const p=new URLSearchParams(location.search),c=await getContext(p);
   if(ticket!==state.request)return;
   state.pilot=null;state.caseData=null;state.conflicts=[];
@@ -526,21 +610,22 @@ async function load(){
   $('compare').value=other?.ed||'';$('compare').parentElement.hidden=$('compare').options.length<=1;
   $('source-ed').replaceChildren(...all.map(v=>option(v.ed,'ED '+v.ed)));$('source-ed').value=c.ed;$('source-ed').hidden=all.length<2;
   $('fresh-page').checked=false;$('previous-readings').hidden=true;$('case-evidence').hidden=true;
-  $('fatal').hidden=true;$('workspace').hidden=false;$('selection').hidden=true;$('test-result').hidden=true;$('search').value='';$('question').value='';$('question-label').hidden=true;$('run-suggest').hidden=true;$('suggest').textContent='Suggest a boundary';
-  switchTab('description');$('scan-status').textContent='Finding the original ED description…';setStatus('');
+  $('fatal').hidden=true;$('selection').hidden=true;$('test-result').hidden=true;$('search').value='';
+  setStatus('');setStatus('','info','boundary');state.legacy=null;
+  state.tab='description';state.page=1;
   await Promise.all(all.map(async ctx=>{
     try{const sources=await getSources(ctx);if(ticket===state.request){state.sources.set(ctx.ed,sources);ctx.descriptionText=sources?.description?.text||'';}}
     catch{/* The census schedule remains available from the catalog. */}
   }));
   if(ticket!==state.request)return;
   if(state.pilot){
-    state.addresses=state.pilot.addresses.filter(a=>ctxFor(a.ed)).map(normalAddress);
-    state.reviews=state.pilot.pages.filter(s=>ctxFor(s.ed));
-  }else{
-    const cached=await getCachedAnalysis(all);if(ticket!==state.request)return;
-    setReadings(cached);
+    for(const ctx of all)ctx.blockEvidence={block:state.pilot.map.block,frontages:[],sources:[],
+      note:'The original materials identify the parent block. The lot diagram below shows the proposed internal division and its evidence.'};
   }
-  renderScan();renderTable();renderPages();renderSources();setupMap();renderCaseEvidence();
+  const legacy=await getLegacyAnalysis(all);if(ticket!==state.request)return;
+  state.legacy=legacy;$('workspace').hidden=false;
+  switchTab('description');renderSources();renderCaseEvidence();
+  await refreshReadings();
 }
 function start(){
   load().catch(err=>{state.generic?.destroy();$('workspace').hidden=true;$('identity').textContent='';$('fatal').textContent=err?.message||'The selected district could not be opened.';$('fatal').hidden=false;});
@@ -556,25 +641,8 @@ for(const [prefix,cam] of [['scan',scan],['map',mapCam]]){
 }
 $('compare').addEventListener('change',e=>{const url=new URL(location.href);url.searchParams.set('compare',e.target.value);history.pushState(null,'',url);start();});
 window.addEventListener('popstate',start);$('search').addEventListener('input',renderTable);
-function openSuggestionForm(){
-  setAnalysisOpen(true);$('run-suggest').hidden=false;$('question-label').hidden=false;
-  setStatus(evidenceForSuggestion().some(r=>r.type!=='coverage')?'The request will compare the available original descriptions and address evidence.':'Read the schedule addresses first, then request a suggestion for this boundary.');
-  $('analysis').scrollIntoView({block:'center'});
-}
-$('suggest').addEventListener('click',()=>{
-  if(state.pilot){if(state.contexts.length<2){setStatus('Choose the other Brooklyn district in Compare with to examine the proposed shared boundary.');$('compare').focus();return;}state.boundary=!state.boundary;state.segment=null;renderBlock(false);showPilotBoundary();$('suggest').textContent=state.boundary?'Hide candidate':'Suggest a boundary';return;}
-  if(state.caseData&&isManhattan645(state.contexts[0])){
-    $('case-evidence').scrollIntoView({block:'center'});
-    return;
-  }
-  openSuggestionForm();
-});
-$('show-analysis').addEventListener('click',()=>setAnalysisOpen($('analysis').hidden));
-document.querySelectorAll('input[name=mode]').forEach(e=>e.addEventListener('change',updateMode));
-$('analysis').addEventListener('submit',submitAI);$('cancel').addEventListener('click',()=>state.job?.abort());
-updateMode();$('endpoint').value=getDefaultEndpoint()||'';
-if(!$('endpoint').value){
-  const guide=external('Connect an analysis service','https://github.com/ChxFang/census-image-reader/tree/main/server');
-  $('endpoint').parentElement.append(guide);guide.style.fontWeight='normal';
-}
-start();
+$('analysis').addEventListener('submit',submitAI);
+$('boundary-form').addEventListener('submit',submitAI);
+$('cancel').addEventListener('click',()=>state.job?.abort());
+$('cancel-boundary').addEventListener('click',()=>{state.job?.abort();state.generic?.clearCandidates();});
+setupModels();start();

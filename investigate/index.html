@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>Investigate a boundary · Census Records</title>
-  <link rel="stylesheet" href="viewer.css?v=20261201-3">
+  <link rel="stylesheet" href="viewer.css?v=20261201-4">
 </head>
 <body>
 <header class="mast"><a class="brand" href="../"><i aria-hidden="true"></i>Census Records</a><a id="reader" href="../">Back to census reader</a></header>
@@ -16,7 +16,38 @@
   </section>
   <div id="fatal" role="alert" hidden></div>
   <div id="workspace" hidden>
+    <fieldset id="api-access" class="api-access">
+      <legend>API access</legend>
+      <div class="access-controls">
+        <div class="mode-options">
+          <label><input type="radio" name="mode" value="personal" checked> My OpenAI key</label>
+          <label><input type="radio" name="mode" value="project"> Project API</label>
+        </div>
+        <label class="field-label" for="credential"><span id="credential-label">Personal OpenAI API key</span><input id="credential" type="password" autocomplete="off" spellcheck="false" aria-describedby="api-notice credential-status"></label>
+        <div id="personal-options" class="key-options">
+          <label><input type="checkbox" id="remember-personal"> Remember my key on this device</label>
+          <button id="forget-personal" type="button" class="record-link" hidden>Forget saved key</button>
+        </div>
+      </div>
+      <p id="api-notice"></p>
+      <p id="credential-status" role="status" aria-live="polite"></p>
+    </fieldset>
+
     <div class="panels">
+      <section class="panel extraction" aria-labelledby="addresses-heading">
+        <header class="panel-head"><h2 id="addresses-heading"><span class="step-number">Step 1</span> Schedule addresses</h2><a class="jump-link" href="#address-list">View address list</a></header>
+        <form id="analysis" class="workflow-form" novalidate>
+          <div class="workflow-controls">
+            <label class="field-label" for="extraction-model">Address reading model<select id="extraction-model"></select></label>
+            <div class="actions"><button id="test-one" type="submit" value="test">Read one page</button><button id="run" type="submit" value="all" class="primary">Read all pages</button><button id="cancel" type="button" hidden>Cancel reading</button></div>
+          </div>
+          <p id="test-target" class="workflow-note"></p>
+          <p id="model-cache-info" class="workflow-note" role="status"></p>
+          <details class="reread-options"><summary>Saved readings</summary><label><input type="checkbox" id="fresh-page"> Read the selected page again with AI (uses API credit)</label></details>
+          <p id="analysis-status" class="operation-status" role="status" aria-live="polite" hidden></p>
+        </form>
+        <div id="test-result" class="test-result" hidden></div>
+      </section>
       <section class="panel archives" aria-labelledby="archive-heading">
         <header class="panel-head"><h2 id="archive-heading">Original records</h2><select id="source-ed" aria-label="District shown in original records" hidden></select></header>
         <div class="tabs" aria-label="Record type"><button type="button" data-tab="description" aria-pressed="true">ED description</button><button type="button" data-tab="schedule" aria-pressed="false">Population schedule</button><button type="button" data-tab="map" aria-pressed="false">Historical ED map</button></div>
@@ -27,34 +58,36 @@
         </div>
         <div id="scan" class="viewport scan-well" tabindex="0" aria-label="Archival scan. Scroll to zoom and drag to pan."><div class="camera" id="scan-canvas"></div><div id="scan-status" class="empty" role="status"></div></div>
         <div class="caption"><span id="scan-caption"></span><a id="original" target="_blank" rel="noopener noreferrer" hidden>Open archive source</a></div>
+        <div id="scan-addresses" class="scan-addresses" hidden></div>
       </section>
       <section class="panel map-panel" aria-labelledby="map-heading">
-        <header class="panel-head"><h2 id="map-heading">Address map</h2><button type="button" id="suggest" class="primary">Suggest a boundary</button></header>
-        <div id="pilot-map" hidden>
-          <div class="tools map-tools"><div id="color-key" class="controls"></div><div class="controls"><button type="button" id="map-out" aria-label="Zoom out of address map">−</button><button type="button" id="map-fit">Fit block</button><button type="button" id="map-in" aria-label="Zoom in on address map">+</button></div></div>
-          <div id="map-view" class="viewport map-well" tabindex="0" aria-label="Block and address locations. Scroll to zoom and drag to pan."><div id="map-canvas" class="camera"></div></div>
-          <div class="caption"><span id="map-where"></span><a id="google" target="_blank" rel="noopener noreferrer">Open in Google Maps</a></div>
-          <div id="precision-key" class="legend"></div>
-        </div>
+        <header class="panel-head"><h2 id="map-heading"><span class="step-number">Step 2</span> Address map</h2></header>
+        <form id="boundary-form" class="workflow-form" novalidate>
+          <div class="workflow-controls">
+            <label class="field-label" for="boundary-model">Boundary model<select id="boundary-model"></select></label>
+            <div class="actions"><button id="suggest" type="submit" class="primary">Suggest ED polygon</button><button id="cancel-boundary" type="button" hidden>Cancel suggestion</button></div>
+          </div>
+          <p class="workflow-note">The suggestion opens on the map when the evidence supports a polygon. Use the cited scans to check its edges.</p>
+          <p id="boundary-status" class="operation-status" role="status" aria-live="polite" hidden></p>
+        </form>
         <div id="generic-map"></div>
+        <details id="lot-diagram" class="lot-diagram" hidden><summary>Brooklyn lots and proposed division</summary>
+          <div id="pilot-map" hidden>
+            <div class="tools map-tools"><div id="color-key" class="controls"></div><div class="controls"><button type="button" id="map-out" aria-label="Zoom out of address map">−</button><button type="button" id="map-fit">Fit block</button><button type="button" id="map-in" aria-label="Zoom in on address map">+</button></div></div>
+            <div id="map-view" class="viewport map-well" tabindex="0" aria-label="Block and address locations. Scroll to zoom and drag to pan."><div id="map-canvas" class="camera"></div></div>
+            <div class="caption"><span id="map-where"></span><a id="google" target="_blank" rel="noopener noreferrer">Open in Google Maps</a></div>
+            <div id="precision-key" class="legend"></div>
+          </div>
+          <div id="pilot-boundary-notes"></div>
+        </details>
         <div id="case-evidence" class="selection" hidden></div>
         <div id="boundary-info" class="explanation" hidden></div>
       </section>
     </div>
     <section id="selection" class="selection" aria-live="polite" hidden></section>
-    <section class="evidence panel">
-      <header class="panel-head"><div><h2>Schedule addresses</h2><p id="coverage"></p></div><button type="button" id="show-analysis" class="secondary" aria-expanded="false" aria-controls="analysis">Analyze addresses</button></header>
-      <form id="analysis" class="analysis" novalidate hidden>
-        <fieldset><legend>AI service</legend><label><input type="radio" name="mode" value="personal" checked> Use my own OpenAI key</label><label><input type="radio" name="mode" value="project"> Use project API</label></fieldset>
-        <div class="service-fields"><label>Analysis service URL<input id="endpoint" type="url" placeholder="https://…" spellcheck="false" autocomplete="off" required></label><label><span id="credential-label">Project access code</span><input id="credential" type="password" autocomplete="off" spellcheck="false"></label></div>
-        <p id="api-notice"></p>
-        <p id="test-target"></p>
-        <label><input type="checkbox" id="fresh-page"> Read the test page again with AI (uses API credit)</label>
-        <label id="question-label" hidden>Boundary question <input id="question" maxlength="600" placeholder="Which side of the street or corner is disputed?"></label>
-        <div class="actions"><button id="test-one" type="submit" value="test">Test one page</button><button id="run" type="submit" class="primary" value="all">Analyze schedule images</button><button id="run-suggest" type="submit" value="suggest" hidden>Request AI suggestion</button><button id="cancel" type="button" hidden>Cancel</button></div>
-        <p id="analysis-status" role="status" aria-live="polite" hidden></p>
-      </form>
-      <div id="test-result" class="test-result" hidden></div>
+    <section id="address-list" class="evidence panel" aria-labelledby="list-heading">
+      <header class="panel-head"><div><h2 id="list-heading">Address list</h2><p id="coverage"></p></div></header>
+      <details id="model-readings" class="pages" hidden><summary></summary><div></div></details>
       <details id="previous-readings" class="pages" hidden><summary></summary><ul></ul></details>
       <div class="table-tools"><label for="search">Find an address</label><input type="search" id="search" placeholder="Street, number, or district"></div>
       <div class="table-wrap"><table><thead><tr><th scope="col">Address on schedule</th><th scope="col">Recorded ED</th><th scope="col">Location evidence</th><th scope="col">Original record</th></tr></thead><tbody id="evidence-body"></tbody></table></div>
@@ -63,6 +96,6 @@
     <details class="sources"><summary>Map and archival sources</summary><ul id="sources"></ul></details>
   </div>
 </main>
-<script type="module" src="viewer.js?v=20261201-3"></script>
+<script type="module" src="viewer.js?v=20261201-4"></script>
 </body>
 </html>
