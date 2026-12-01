@@ -16,10 +16,7 @@ from pathlib import Path
 from urllib.request import urlopen
 
 
-SOURCE = "https://nara-1950-census.s3.us-east-2.amazonaws.com/metadata/json/ny.json"
 PROJECT = Path(__file__).resolve().parents[1]
-POPULATION = "1950census/43290879-New_York/43290879-New_York-"
-RESERVATION = "1950-IndianCensus/572858-New_York/572858-New_York-"
 
 # Each key identifies an exact record in NARA's bulk index (county, ED, folder,
 # first image, count, roll). Values follow the ED numbers on the scans. In
@@ -49,10 +46,14 @@ def check(condition, message):
         raise ValueError(message)
 
 
-def read_range(schedule, reservation):
+def read_range(schedule, reservation, state):
     folder = schedule["folder"]
     files = schedule["files"]
-    prefix, folder_digits, frame_digits = (RESERVATION, 3, 3) if reservation else (POPULATION, 6, 4)
+    source, identifier, folder_digits, frame_digits = (
+        ("1950-IndianCensus", "572858", 3, 3) if reservation else ("1950census", "43290879", 6, 4)
+    )
+    name_prefix = identifier + "-" + state.replace(" ", "_")
+    prefix = f"{source}/{name_prefix}/{name_prefix}-"
     match = re.fullmatch(re.escape(prefix) + rf"([0-9]{{{folder_digits}}})", folder)
     check(match and files, f"Unexpected folder or empty image list: {folder}")
     first_file = files[0]
@@ -66,8 +67,8 @@ def read_range(schedule, reservation):
     return int(match[1]), first, len(files)
 
 
-def build(source):
-    check((source["state"], source["abbreviation"]) == ("New York", "NY"), "Expected New York metadata")
+def build(source, state="New York", abbreviation="NY", corrections=CORRECTIONS, additions=()):
+    check((source["state"], source["abbreviation"]) == (state, abbreviation), f"Expected {state} metadata")
     counties, reservation, cities = {}, {}, {}
     seen_folders, seen_eds, seen_corrections = set(), set(), set()
     image_count = p8_count = 0
@@ -86,7 +87,7 @@ def build(source):
             roll = record["roll"]
             roll = int(roll) if roll.isdigit() else roll
             schedule = record["schedule_image"]
-            folder, first, count = read_range(schedule, name)
+            folder, first, count = read_range(schedule, name, state)
             check(schedule["folder"] not in seen_folders, f"Duplicate source folder: {schedule['folder']}")
             seen_folders.add(schedule["folder"])
             if name:
@@ -96,7 +97,7 @@ def build(source):
                 continue
 
             key = (county, ed, folder, first, count, roll)
-            assignments = CORRECTIONS.get(key)
+            assignments = corrections.get(key)
             if assignments is None:
                 assignments = [(county, ed, first, count)]
             else:
@@ -112,8 +113,18 @@ def build(source):
             check(cursor == first + count, f"Incomplete frame coverage in {folder}")
             image_count += count
 
-    changed = CORRECTIONS.keys() - seen_corrections
+    changed = corrections.keys() - seen_corrections
     check(not changed, f"NARA's source changed. Recheck the original scans for: {sorted(changed)}")
+    for county, ed, folder, first, count, roll in additions:
+        prefix = "43290879-" + state.replace(" ", "_")
+        folder_name = f"1950census/{prefix}/{prefix}-{folder:06d}"
+        check(county in counties and first >= 0 and count > 0, f"Invalid supplemental schedule: {ed}")
+        check(folder_name not in seen_folders and ed not in seen_eds,
+              f"Supplemental schedule {ed} now overlaps the source. Recheck its frames.")
+        counties[county][ed] = [folder, first, count, roll]
+        seen_folders.add(folder_name)
+        seen_eds.add(ed)
+        image_count += count
     for ed, item in reservation.items():
         check(ed in counties[item["county"]], f"Missing general schedule for reservation ED {ed}")
     counts = dict(counties=len(counties), eds=len(seen_eds), images=image_count,
@@ -134,18 +145,20 @@ def replace_file(path, content):
         temporary.unlink(missing_ok=True)
 
 
-def write_html(path, encoded):
+def write_html(path, encoded, element="data-1950"):
     original = path.read_bytes()
-    pattern = re.compile(rb'(<script\b(?=[^>]*\bid="data-1950")(?=[^>]*\btype="application/json")[^>]*>).*?(</script\s*>)', re.DOTALL)
+    pattern = re.compile(rb'(<script\b(?=[^>]*\bid="' + re.escape(element.encode("ascii")) +
+                         rb'")(?=[^>]*\btype="application/json")[^>]*>).*?(</script\s*>)', re.DOTALL)
     result, matches = pattern.subn(lambda m: m[1] + encoded + m[2], original)
-    check(matches == 1, f"Expected exactly one data-1950 script in {path}, found {matches}")
+    check(matches == 1, f"Expected exactly one {element} script in {path}, found {matches}")
     if result != original:
         replace_file(path, result)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--source", type=Path, help="local copy of NARA's metadata/json/ny.json")
+def main(state="New York", abbreviation="NY", element="data-1950", corrections=CORRECTIONS, additions=()):
+    filename = abbreviation.lower() + ".json"
+    parser = argparse.ArgumentParser(description=f"Rebuild the reader's 1950 {state} index from NARA's metadata.")
+    parser.add_argument("--source", type=Path, help=f"local copy of NARA's metadata/json/{filename}")
     output = parser.add_mutually_exclusive_group()
     output.add_argument("--html", type=Path, default=PROJECT / "index.html", help="HTML reader to update")
     output.add_argument("--output-json", type=Path, help="write only the compact index to this file")
@@ -154,14 +167,15 @@ def main():
         with args.source.open("rb") as stream:
             source = json.load(stream)
     else:
-        with urlopen(SOURCE, timeout=120) as stream:
+        url = "https://nara-1950-census.s3.us-east-2.amazonaws.com/metadata/json/" + filename
+        with urlopen(url, timeout=120) as stream:
             source = json.load(stream)
-    index = build(source)
+    index = build(source, state, abbreviation, corrections, additions)
     encoded = json.dumps(index, separators=(",", ":"), ensure_ascii=True).replace("<", r"\u003c").encode("ascii")
     if args.output_json:
         replace_file(args.output_json, encoded)
     else:
-        write_html(args.html, encoded)
+        write_html(args.html, encoded, element)
     print(json.dumps(index["counts"]))
 
 
