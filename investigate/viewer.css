@@ -92,6 +92,8 @@ h2 {font:600 clamp(1.18rem,1.7vw,1.45rem)/1.24 "STIX Two Text",Georgia,serif}
 .scan-addresses {display:flex;align-items:baseline;flex-wrap:wrap;gap:.25rem .55rem;max-height:9.5rem;overflow:auto;padding:.6rem .82rem;border-top:1px solid var(--line);font-size:.85rem}
 .scan-addresses p,.scan-addresses h3 {margin:0;font-size:.89rem}
 .lot-diagram {border-top:1px solid var(--line)}
+.boundary-save {display:flex;align-items:center;flex-wrap:wrap;gap:.4rem .8rem;padding:.65rem .9rem;border-top:1px solid var(--line)}
+.boundary-save [role="status"] {font-size:.86rem;color:var(--muted);overflow-wrap:anywhere}
 .lot-diagram>summary {margin:.55rem .85rem;font-size:.93rem}
 #model-readings>div {max-height:18rem;overflow:auto}
 .test-result {margin:.7rem .9rem;padding:.75rem 1rem;border:1px solid var(--line);border-radius:4px}

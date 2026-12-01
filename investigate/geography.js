@@ -3,6 +3,8 @@ import {fetchRoadNetwork,commonNodes,boundedRoute} from "./geography/road-networ
 import {boroughs,matchNYC,nycSource,addressKey,completeAddress,streetKey} from "./geography/nyc-addresses.js";
 import {districtColor,nearBlock} from "./geography/evidence-areas.js";
 import {createAreaView,precisionLabel,recordLink} from "./geography/area-view.js";
+import {preparedAddressIndex,verifiedSharedReference} from "./geography/partition-view.js";
+import {buildSuggestionEvidence} from "./suggestion-evidence.js";
 import {addAddressLots} from "./geography/address-lots.js";
 
 const L = window.L;
@@ -188,9 +190,10 @@ function censusClient(container, signal) {
   };
 }
 
-export function renderGenericMap(container,{contexts,addresses=[],onSelect,onLocated,onRecord,signal}={}) {
+export function renderGenericMap(container,{contexts,addresses=[],onSelect,onLocated,onRecord,getEvidenceRows,onGeometryChange,signal}={}) {
   const life = new AbortController();
   const context = contexts?.[0];
+  onGeometryChange?.([]);
   container.replaceChildren();
   container.classList.add("geo-locator");
   const inactive={destroy(){},select(){},clearCandidates(){},async whenLocated(){return [];},async showAreas(){return [];},async showCandidate(){return {drawn:false,note:"Select an ED first."};}};
@@ -257,14 +260,28 @@ export function renderGenericMap(container,{contexts,addresses=[],onSelect,onLoc
   let active = true, busy=false, countyId=null, state=context.state.toUpperCase(), client=null;
   let allPoints=[],latestResults=[],currentRun=null;
   const blockEvidence=context.blockEvidence;
+  const verifiedParent=verifiedSharedReference(contexts);
+  const preparedMatches=preparedAddressIndex(blockEvidence);
+  const knownMatches=new Map();
+  for(const a of addresses){
+    if(!a.verifiedLocation || !a.locationSource)continue;
+    const matchedAddress=a.matchedAddress||[a.number??a.houseNumber??a.house,a.street].filter(Boolean).join(" ");
+    const precedent={point:a.point||null,precision:a.precision,status:a.locationNote||"Checked against the modern address source.",
+      source:a.locationSource,matchedAddress,bin:a.bin||"",bbl:a.bbl||""};
+    if(a.precision==="unlocated" && !a.point || ["point","building","parcel","range"].includes(a.precision) &&
+        Array.isArray(a.point) && a.point.length===2 && a.point.every(Number.isFinite))knownMatches.set(a,precedent);
+  }
+  if(verifiedParent)outsideMarkers.addTo(map);
+  let manualAreas=false,autoState="";
   const colorFor=ed=>districtColor(ed,contexts);
   const areaView=createAreaView({L,map,panel:areasPanel,contexts,fit,life,
-    colorFor,onRecord,
+    colorFor,onRecord,onGeometryChange,
     getSearchBounds:async()=>{await ready;return active&&countyId?map.getBounds().pad(.15):null;}});
   addAddressLots({L,map,container:views,reference:blockEvidence,contexts,colorFor,signal:life.signal,onRecord});
   function showBlock(){
     if(!referenceLayers.getLayers().length)return;
-    outsideMarkers.remove();fit(referenceLayers.getBounds(),18);
+    if(!verifiedParent)outsideMarkers.remove();
+    fit(referenceLayers.getBounds(),18);
   }
   if(blockEvidence?.block){
     map.createPane("historicalBlock").style.zIndex=375;
@@ -301,7 +318,7 @@ export function renderGenericMap(container,{contexts,addresses=[],onSelect,onLoc
   allButton.addEventListener("click",()=>{if(allPoints.length){outsideMarkers.addTo(map);fit(allPoints);}}, {signal:life.signal});
   function destroy(){
     if (!active) return;
-    active=false;observer?.disconnect();life.abort();map.remove();
+    active=false;observer?.disconnect();life.abort();areaView.clear();map.remove();
   }
   if (signal?.aborted) {destroy();return inactive;}
   signal?.addEventListener("abort",destroy,{once:true,signal:life.signal});
@@ -309,7 +326,42 @@ export function renderGenericMap(container,{contexts,addresses=[],onSelect,onLoc
     const marker=byAddress.get(address.id || address);
     if(marker) {if(outsideMarkers.hasLayer(marker))outsideMarkers.addTo(map);map.setView(marker.getLatLng(),Math.max(16,map.getZoom()));marker.openPopup();}
   }
-  function clearCandidates(){candidateGeneration++;candidateExtent=null;candidates.clearLayers();areaView.clear();}
+  function clearCandidates(restorePrepared=false){
+    manualAreas=!restorePrepared;candidateGeneration++;candidateExtent=null;candidates.clearLayers();areaView.clear();
+    if(restorePrepared){autoState="";showPrepared();}
+  }
+  function evidenceRows(fallback){
+    return getEvidenceRows?.() || fallback || buildSuggestionEvidence(contexts,addresses);
+  }
+  function showAreas(plans,rows){
+    manualAreas=true;
+    return areaView.showAreas(plans,verifiedParent?evidenceRows(rows):rows);
+  }
+  function showPrepared(){
+    if(!verifiedParent || manualAreas || !active)return;
+    const rows=evidenceRows();
+    const key=JSON.stringify(rows.filter(r=>r.street && r.houseNumber).map(r=>[r.id,r.ed,r.street,r.houseNumber,r.point,r.bin,r.bbl,r.outsideBlock,r.confidence,r.observedEd,r.precision]));
+    if(key===autoState)return;
+    autoState=key;
+    areaView.showAreas([],rows);
+  }
+  function notifyLocations(results){
+    for(const r of results){
+      const a=r.address;
+      Object.assign(a,{point:r.point||null,precision:r.point?r.precision:'unlocated',locationSource:r.source||'',
+        locationNote:r.status||'',outsideBlock:!!r.outsideBlock,bbl:r.bbl||'',bin:r.bin||''});
+    }
+    onLocated?.(results);
+    showPrepared();
+  }
+  function preparedMatch(a){
+    const key=addressKey(a.street,a.house??a.number??a.houseNumber??"");
+    const known=knownMatches.get(a), match=preparedMatches.get(key);
+    if(match?.reviewed)return match;
+    if(!known)return match;
+    if(!known.point || !match?.point || known.point[0]!==match.point[0] || known.point[1]!==match.point[1])return known;
+    return {...known,bin:known.bin||match.bin,bbl:known.bbl||match.bbl};
+  }
   async function showCandidate(candidate,onReview){
     const {street,fromStreet,toStreet}=candidate || {};
     if(!active || !countyId || [street,fromStreet,toStreet].some(n=>typeof n!=="string"||!n.trim()||n.length>100))
@@ -373,8 +425,19 @@ export function renderGenericMap(container,{contexts,addresses=[],onSelect,onLoc
     }
     info.textContent=addresses.length?"Enter the locality from the census schedule to locate its addresses.":"Address locations will appear here after transcription and matching.";
     if(addresses.length && city.value)startLookup();
+    else showPrepared();
   }).catch(()=>{if(active){notice.textContent="County reference data could not be loaded.";form.hidden=true;}});
   map.fire("moveend");
+
+  // A prepared pair already carries its source records and local geographic
+  // reference. Display these even if the remote map tiles or geocoder are offline.
+  if(verifiedParent){
+    latestResults=addresses.flatMap(address=>{
+      const match=preparedMatch(address);
+      return match?[{...match,address,outsideBlock:!!(match.point&&!nearBlock(match.point,blockEvidence.block))}]:[];
+    });
+    plot(latestResults);notifyLocations(latestResults);
+  }
 
   const unavailable={point:null,precision:"unlocated",status:"Address lookup unavailable. Retry when the service responds."};
   function plot(results){
@@ -439,12 +502,9 @@ export function renderGenericMap(container,{contexts,addresses=[],onSelect,onLoc
     for(const item of items){
       item.key=addressKey(item.street,item.number);
       const a=item.address;
-      if(knownBoro&&a.verifiedLocation===true&&a.locationSource&&
-        (a.precision==="unlocated"&&!a.point || ["point","building","parcel","range"].includes(a.precision)&&
-        Array.isArray(a.point)&&a.point.length===2&&a.point.every(Number.isFinite))){
-        results.set(item.key,{point:a.point||null,precision:a.precision,status:a.locationNote||"Checked against the modern address source.",source:a.locationSource,
-          matchedAddress:a.matchedAddress||item.number+" "+item.street});
-        continue;
+      if(knownBoro){
+        const match=preparedMatch(a);
+        if(match){results.set(item.key,match);continue;}
       }
       if(!completeAddress(item.street,item.number)){
         item.key="incomplete:"+String(item.address.id??items.indexOf(item));
@@ -468,7 +528,7 @@ export function renderGenericMap(container,{contexts,addresses=[],onSelect,onLoc
           for(const [k,r] of exact){results.set(k,r);saveMatch(cacheKey(k),r);}
         }catch{if(!active)return [];cityUnavailable=true;}
       }
-      latestResults=current();plot(latestResults);fitMatches(allPoints);onLocated?.(latestResults);
+      latestResults=current();plot(latestResults);fitMatches(allPoints);notifyLocations(latestResults);
       pending=[...distinct.values()].filter(i=>!results.has(i.key));
       if(pending.length){
         client ||= censusClient(container,life.signal);
@@ -500,10 +560,15 @@ export function renderGenericMap(container,{contexts,addresses=[],onSelect,onLoc
       info.textContent=located+" of "+items.length+" schedule addresses matched in "+town+". "+
         (outside?outside+" matched outside the documented block; use Show all matched addresses to check them. ":"")+
         (cityUnavailable||censusUnavailable?"Some reference lookups were unavailable. Retry to check them.":"");
-      onLocated?.(latestResults);
+      notifyLocations(latestResults);
       return latestResults;
     }finally{if(active){busy=false;locate.disabled=false;city.disabled=false;locate.textContent="Locate addresses again";}}
   }
-  form.addEventListener("submit",event=>{event.preventDefault();startLookup();},{signal:life.signal});
-  return {destroy,select,showCandidate,clearCandidates,showAreas:areaView.showAreas,async whenLocated(){await ready;return currentRun||latestResults;}};
+  form.addEventListener("submit",event=>{
+    event.preventDefault();
+    if(busy || !active || !city.value.trim())return;
+    clearCandidates();manualAreas=false;autoState="";
+    startLookup();
+  },{signal:life.signal});
+  return {destroy,select,showCandidate,clearCandidates,showAreas,async whenLocated(){await ready;return currentRun||latestResults;}};
 }

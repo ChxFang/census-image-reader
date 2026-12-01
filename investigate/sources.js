@@ -1,3 +1,4 @@
+import {caseFile,isBrooklyn2027} from './case-review.js?v=20261201-5';
 const SEARCH_1950 = "https://1950census.archives.gov/search/";
 const SEARCH_CATALOG = "https://catalog.archives.gov/search";
 // The state indexes preserve NARA's ED-to-scan links and transcription. The
@@ -114,6 +115,25 @@ export async function getSources(context) {
   const year = String(context.year);
   const state = String(context.state || "").trim().toLowerCase();
   const ed = String(context.ed || "").trim().toUpperCase();
+  if(isBrooklyn2027(context)){
+    const archive=await caseFile('brooklyn-2027-sources.json');
+    const d=archive.descriptions;
+    const child=d.children[ed];
+    const frame=(p,role)=>({image:p.image,url:p.image,role,evidenceEd:p.ed,evidenceText:p.text,
+      label:'T1224 · frame '+p.frame+' · '+p.ed+(role==='parent'?' · parent block':''),regions:p.regions||[]});
+    const pages=[frame(child,'district'),frame(d.parent,'parent')];
+    const description=source('desc',pages,'ed',child.image,child.text);
+    const map=archive.map;
+    if(map?.image){
+      const detail={image:map.image,url:map.image,label:'1940 ED map · frame '+map.frame+' · parent 24-2027',
+        evidenceText:map.text,evidenceEd:'24-2027',role:'parent',regions:map.region?[map.region]:[]};
+      return {description,map:source('map',[detail],'parent',map.image)};
+    }
+    const index=await loadIndex(year,state);
+    const county=index.eds[ed]?.[1];
+    const maps=(index.countyMaps[county]||[]).map((i,n)=>imagePage(year,index.keys[i],'Kings County · map sheet '+(n+1)));
+    return {description,map:source('map',maps,'county',naraSearch(year,state,ed,'map'))};
+  }
   if (year === "1940" && state === "ny" && /^24-2013[AB]$/.test(ed)) return pilotSources(ed);
   if (year === "1940" && state === "ny" && /^31-645[AB]$/.test(ed)) return manhattan645Sources(ed);
   const descSearch = naraSearch(year, state, ed, "desc");

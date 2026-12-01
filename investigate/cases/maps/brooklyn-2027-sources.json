@@ -1,0 +1,1148 @@
+{
+  "title": "1940 Brooklyn, Tract 359, Block F",
+  "year": 1940,
+  "state": "New York",
+  "county": "Kings",
+  "eds": [
+    "24-2027A",
+    "24-2027B"
+  ],
+  "descriptions": {
+    "parent": {
+      "ed": "24-2027",
+      "role": "parent",
+      "image": "https://nara-1940-census.s3.us-east-2.amazonaws.com/ed-descriptions/ny/kings-county/m-t1224-00106-01634.jpg",
+      "url": "https://nara-1940-census.s3.us-east-2.amazonaws.com/ed-descriptions/ny/kings-county/m-t1224-00106-01634.jpg",
+      "frame": "01634",
+      "film": "T1224, roll 106",
+      "pagePrinted": 556,
+      "text": "Brooklyn borough - That part of Assembly District 18 (Tract 359 - part) in Block F - Prospect Pl., Howard Ave., Park Pl., Ralph Ave.",
+      "streets": [
+        "Prospect Place",
+        "Howard Avenue",
+        "Park Place",
+        "Ralph Avenue"
+      ],
+      "regions": [
+        {
+          "ed": "24-2027",
+          "x": 0.226,
+          "y": 0.485,
+          "w": 0.409,
+          "h": 0.101
+        }
+      ]
+    },
+    "children": {
+      "24-2027A": {
+        "ed": "24-2027A",
+        "role": "district",
+        "image": "https://nara-1940-census.s3.us-east-2.amazonaws.com/ed-descriptions/ny/kings-county/m-t1224-00106-01635.jpg",
+        "url": "https://nara-1940-census.s3.us-east-2.amazonaws.com/ed-descriptions/ny/kings-county/m-t1224-00106-01635.jpg",
+        "frame": "01635",
+        "film": "T1224, roll 106",
+        "text": "Brooklyn borough - That part of Assembly District 18 (Tract 359 - part) in Block F-pt. - Ralph Ave., Prospect Pl.",
+        "streets": [
+          "Ralph Avenue",
+          "Prospect Place"
+        ],
+        "regions": [
+          {
+            "ed": "24-2027A",
+            "x": 0.246,
+            "y": 0.254,
+            "w": 0.395,
+            "h": 0.1
+          }
+        ]
+      },
+      "24-2027B": {
+        "ed": "24-2027B",
+        "role": "district",
+        "image": "https://nara-1940-census.s3.us-east-2.amazonaws.com/ed-descriptions/ny/kings-county/m-t1224-00106-01635.jpg",
+        "url": "https://nara-1940-census.s3.us-east-2.amazonaws.com/ed-descriptions/ny/kings-county/m-t1224-00106-01635.jpg",
+        "frame": "01635",
+        "film": "T1224, roll 106",
+        "text": "Brooklyn borough - That part of Assembly District 18 (Tract 359 - part) in Block F-pt. - Howard Ave., Park Pl.",
+        "streets": [
+          "Howard Avenue",
+          "Park Place"
+        ],
+        "regions": [
+          {
+            "ed": "24-2027B",
+            "x": 0.246,
+            "y": 0.37,
+            "w": 0.395,
+            "h": 0.1
+          }
+        ]
+      }
+    }
+  },
+  "map": {
+    "role": "parent",
+    "ed": "24-2027",
+    "image": "https://nara-1940-census.s3.us-east-2.amazonaws.com/ed-maps/ny/kings-county/m-a3378-00042-00284.jpg",
+    "url": "https://nara-1940-census.s3.us-east-2.amazonaws.com/ed-maps/ny/kings-county/m-a3378-00042-00284.jpg",
+    "frame": "00284",
+    "film": "A3378, roll 42",
+    "text": "Tract 359, Block F is labeled 2027. This map shows F as one district. The line in adjacent Block E separates other districts.",
+    "region": {
+      "x": 0.6,
+      "y": 0.174,
+      "w": 0.056,
+      "h": 0.047
+    }
+  },
+  "sourceConflict": {
+    "24-2027A": {
+      "descriptionStreets": [
+        "Ralph Avenue",
+        "Prospect Place"
+      ],
+      "scheduleStreets": [
+        "Ralph Avenue",
+        "Park Place"
+      ]
+    },
+    "24-2027B": {
+      "descriptionStreets": [
+        "Howard Avenue",
+        "Park Place"
+      ],
+      "scheduleStreets": [
+        "Howard Avenue",
+        "Prospect Place"
+      ]
+    },
+    "note": "The district descriptions and population schedules agree on Ralph and Howard Avenues. Park Place appears in the B description and in A schedules. Prospect Place appears in the A description and in B schedules. The two sources leave the interior line uncertain. On the parent description page, the explicit diagonal belongs to EDs 24-2028 and 24-2029 in adjoining Block E."
+  },
+  "sources": [
+    {
+      "ed": "24-2027A",
+      "role": "schedule",
+      "naId": "133624130",
+      "url": "https://catalog.archives.gov/id/133624130",
+      "pages": 16,
+      "roll": "T627-2599",
+      "firstFrame": 245
+    },
+    {
+      "ed": "24-2027B",
+      "role": "schedule",
+      "naId": "133624147",
+      "url": "https://catalog.archives.gov/id/133624147",
+      "pages": 18,
+      "roll": "T627-2599",
+      "firstFrame": 261
+    }
+  ],
+  "method": "All 34 schedule address margins were inspected. Each listed entry has a readable street and house number, with the first or a repeated written line cited. Complete is false wherever another figure, correction, or its line is uncertain. A blank continuation or household-order number is never counted as a newly written house number. Crossed-out duplicate records are excluded.",
+  "verifiedPages": [
+    {
+      "ed": "24-2027A",
+      "page": 1,
+      "sheet": "1A",
+      "complete": true,
+      "entries": [
+        {
+          "street": "Park Place",
+          "number": "1727",
+          "line": "1"
+        },
+        {
+          "street": "Park Place",
+          "number": "1725",
+          "line": "30",
+          "note": "Marked rear."
+        },
+        {
+          "street": "Park Place",
+          "number": "1723",
+          "line": "33"
+        },
+        {
+          "street": "Park Place",
+          "number": "1721",
+          "line": "37"
+        }
+      ],
+      "note": "Line 30 is marked rear."
+    },
+    {
+      "ed": "24-2027A",
+      "page": 2,
+      "sheet": "1B",
+      "complete": true,
+      "entries": [
+        {
+          "street": "Park Place",
+          "number": "1721",
+          "line": "41"
+        },
+        {
+          "street": "Park Place",
+          "number": "1719",
+          "line": "46"
+        },
+        {
+          "street": "Park Place",
+          "number": "1719",
+          "line": "48"
+        },
+        {
+          "street": "Park Place",
+          "number": "1717",
+          "line": "51"
+        },
+        {
+          "street": "Park Place",
+          "number": "1717",
+          "line": "56"
+        },
+        {
+          "street": "Park Place",
+          "number": "1715",
+          "line": "60"
+        },
+        {
+          "street": "Park Place",
+          "number": "1715",
+          "line": "64"
+        },
+        {
+          "street": "Park Place",
+          "number": "1713",
+          "line": "71"
+        },
+        {
+          "street": "Park Place",
+          "number": "1713",
+          "line": "79"
+        }
+      ]
+    },
+    {
+      "ed": "24-2027A",
+      "page": 3,
+      "sheet": "2A",
+      "complete": false,
+      "entries": [
+        {
+          "street": "Park Place",
+          "number": "1713",
+          "line": "1"
+        },
+        {
+          "street": "Park Place",
+          "number": "1711",
+          "line": "5"
+        },
+        {
+          "street": "Park Place",
+          "number": "1711",
+          "line": "8"
+        },
+        {
+          "street": "Park Place",
+          "number": "1709",
+          "line": "12"
+        },
+        {
+          "street": "Park Place",
+          "number": "1707",
+          "line": "19"
+        },
+        {
+          "street": "Park Place",
+          "number": "1707",
+          "line": "25"
+        },
+        {
+          "street": "Park Place",
+          "number": "1705",
+          "line": "30"
+        },
+        {
+          "street": "Park Place",
+          "number": "1705",
+          "line": "35"
+        },
+        {
+          "street": "Park Place",
+          "number": "1703",
+          "line": "38"
+        }
+      ],
+      "note": "The house number on line 16 needs review."
+    },
+    {
+      "ed": "24-2027A",
+      "page": 4,
+      "sheet": "2B",
+      "complete": true,
+      "entries": [
+        {
+          "street": "Park Place",
+          "number": "1703",
+          "line": "41"
+        },
+        {
+          "street": "Park Place",
+          "number": "1701",
+          "line": "42"
+        },
+        {
+          "street": "Park Place",
+          "number": "1701",
+          "line": "45"
+        },
+        {
+          "street": "Park Place",
+          "number": "1699",
+          "line": "47"
+        },
+        {
+          "street": "Park Place",
+          "number": "1699",
+          "line": "51"
+        },
+        {
+          "street": "Park Place",
+          "number": "1697",
+          "line": "53"
+        },
+        {
+          "street": "Park Place",
+          "number": "1697",
+          "line": "59"
+        },
+        {
+          "street": "Park Place",
+          "number": "1695",
+          "line": "64"
+        },
+        {
+          "street": "Park Place",
+          "number": "1695",
+          "line": "68"
+        }
+      ]
+    },
+    {
+      "ed": "24-2027A",
+      "page": 5,
+      "sheet": "3A",
+      "complete": true,
+      "entries": [
+        {
+          "street": "Park Place",
+          "number": "1687",
+          "line": "1"
+        },
+        {
+          "street": "Park Place",
+          "number": "1687",
+          "line": "6"
+        },
+        {
+          "street": "Park Place",
+          "number": "1687",
+          "line": "10"
+        },
+        {
+          "street": "Park Place",
+          "number": "1687",
+          "line": "13"
+        },
+        {
+          "street": "Park Place",
+          "number": "1687",
+          "line": "16"
+        },
+        {
+          "street": "Park Place",
+          "number": "1687",
+          "line": "20"
+        },
+        {
+          "street": "Park Place",
+          "number": "1687",
+          "line": "23"
+        },
+        {
+          "street": "Park Place",
+          "number": "1687",
+          "line": "27"
+        },
+        {
+          "street": "Park Place",
+          "number": "1687",
+          "line": "30"
+        },
+        {
+          "street": "Park Place",
+          "number": "1687",
+          "line": "34"
+        },
+        {
+          "street": "Park Place",
+          "number": "1687",
+          "line": "40"
+        }
+      ],
+      "note": "The writing for 1687 on line 40 extends to the lower edge of the sheet."
+    },
+    {
+      "ed": "24-2027A",
+      "page": 6,
+      "sheet": "3B",
+      "complete": true,
+      "entries": [
+        {
+          "street": "Park Place",
+          "number": "1687",
+          "line": "41"
+        }
+      ]
+    },
+    {
+      "ed": "24-2027A",
+      "page": 7,
+      "sheet": "4A",
+      "complete": true,
+      "entries": [
+        {
+          "street": "Park Place",
+          "number": "1687",
+          "line": "1"
+        },
+        {
+          "street": "Park Place",
+          "number": "1681",
+          "line": "3"
+        },
+        {
+          "street": "Park Place",
+          "number": "1681",
+          "line": "7"
+        },
+        {
+          "street": "Park Place",
+          "number": "1681",
+          "line": "14"
+        },
+        {
+          "street": "Park Place",
+          "number": "1681",
+          "line": "18"
+        },
+        {
+          "street": "Park Place",
+          "number": "1681",
+          "line": "23"
+        },
+        {
+          "street": "Park Place",
+          "number": "1681",
+          "line": "27"
+        },
+        {
+          "street": "Park Place",
+          "number": "1681",
+          "line": "30"
+        },
+        {
+          "street": "Park Place",
+          "number": "1681",
+          "line": "34"
+        },
+        {
+          "street": "Park Place",
+          "number": "1681",
+          "line": "37"
+        }
+      ],
+      "note": "Line 37 shows 1681 above a crossed-out figure."
+    },
+    {
+      "ed": "24-2027A",
+      "page": 8,
+      "sheet": "4B",
+      "complete": false,
+      "entries": [
+        {
+          "street": "Park Place",
+          "number": "1681",
+          "line": "41"
+        },
+        {
+          "street": "Park Place",
+          "number": "1681",
+          "line": "47"
+        },
+        {
+          "street": "Park Place",
+          "number": "1681",
+          "line": "50"
+        },
+        {
+          "street": "Park Place",
+          "number": "1681",
+          "line": "56"
+        },
+        {
+          "street": "Park Place",
+          "number": "1681",
+          "line": "62"
+        },
+        {
+          "street": "Park Place",
+          "number": "1681",
+          "line": "66"
+        },
+        {
+          "street": "Park Place",
+          "number": "1681",
+          "line": "69"
+        },
+        {
+          "street": "Park Place",
+          "number": "1681",
+          "line": "73"
+        },
+        {
+          "street": "Park Place",
+          "number": "1681",
+          "line": "75"
+        }
+      ],
+      "note": "A lightly overwritten number on line 60 needs review."
+    },
+    {
+      "ed": "24-2027A",
+      "page": 9,
+      "sheet": "5A",
+      "complete": true,
+      "entries": [
+        {
+          "street": "Park Place",
+          "number": "1681",
+          "line": "1"
+        },
+        {
+          "street": "Park Place",
+          "number": "1681",
+          "line": "4"
+        },
+        {
+          "street": "Park Place",
+          "number": "1675",
+          "line": "7"
+        }
+      ],
+      "note": "1675 is written at the upper edge of line 7 next to household 80."
+    },
+    {
+      "ed": "24-2027A",
+      "page": 10,
+      "sheet": "5B",
+      "complete": true,
+      "entries": [
+        {
+          "street": "Park Place",
+          "number": "1675",
+          "line": "42"
+        },
+        {
+          "street": "Park Place",
+          "number": "1663",
+          "line": "70"
+        },
+        {
+          "street": "Park Place",
+          "number": "1663",
+          "line": "74"
+        },
+        {
+          "street": "Ralph Avenue",
+          "number": "507",
+          "line": "78"
+        }
+      ],
+      "note": "A ruled line marks the change to Ralph Avenue."
+    },
+    {
+      "ed": "24-2027A",
+      "page": 11,
+      "sheet": "6A",
+      "complete": true,
+      "entries": [
+        {
+          "street": "Ralph Avenue",
+          "number": "507",
+          "line": "1"
+        },
+        {
+          "street": "Ralph Avenue",
+          "number": "505",
+          "line": "2"
+        },
+        {
+          "street": "Ralph Avenue",
+          "number": "505",
+          "line": "5"
+        },
+        {
+          "street": "Ralph Avenue",
+          "number": "503",
+          "line": "9"
+        },
+        {
+          "street": "Ralph Avenue",
+          "number": "501",
+          "line": "13"
+        },
+        {
+          "street": "Ralph Avenue",
+          "number": "497",
+          "line": "18"
+        },
+        {
+          "street": "Ralph Avenue",
+          "number": "495",
+          "line": "22"
+        },
+        {
+          "street": "Ralph Avenue",
+          "number": "493",
+          "line": "27"
+        },
+        {
+          "street": "Ralph Avenue",
+          "number": "491",
+          "line": "32"
+        },
+        {
+          "street": "Ralph Avenue",
+          "number": "491",
+          "line": "37"
+        },
+        {
+          "street": "Ralph Avenue",
+          "number": "489",
+          "line": "39"
+        }
+      ]
+    },
+    {
+      "ed": "24-2027A",
+      "page": 12,
+      "sheet": "6B",
+      "complete": true,
+      "entries": [
+        {
+          "street": "Ralph Avenue",
+          "number": "489",
+          "line": "41"
+        },
+        {
+          "street": "Ralph Avenue",
+          "number": "487",
+          "line": "45"
+        },
+        {
+          "street": "Ralph Avenue",
+          "number": "487",
+          "line": "48"
+        },
+        {
+          "street": "Ralph Avenue",
+          "number": "483",
+          "line": "52"
+        },
+        {
+          "street": "Ralph Avenue",
+          "number": "483",
+          "line": "54"
+        }
+      ]
+    },
+    {
+      "ed": "24-2027A",
+      "page": 13,
+      "sheet": "61A",
+      "complete": false,
+      "entries": [
+        {
+          "street": "Park Place",
+          "number": "1727",
+          "line": "1"
+        },
+        {
+          "street": "Park Place",
+          "number": "1681",
+          "line": "9"
+        },
+        {
+          "street": "Park Place",
+          "number": "1681",
+          "line": "14"
+        },
+        {
+          "street": "Park Place",
+          "number": "1675",
+          "line": "19"
+        },
+        {
+          "street": "Park Place",
+          "number": "1675",
+          "line": "23"
+        },
+        {
+          "street": "Park Place",
+          "number": "1717",
+          "line": "31"
+        }
+      ],
+      "note": "Several other house numbers on the supplemental sheet need review."
+    },
+    {
+      "ed": "24-2027A",
+      "page": 14,
+      "sheet": "61B",
+      "complete": true,
+      "entries": [
+        {
+          "street": "Park Place",
+          "number": "1675",
+          "line": "41",
+          "note": "Street continued from the preceding supplemental sheet."
+        },
+        {
+          "street": "Park Place",
+          "number": "1675",
+          "line": "45",
+          "note": "Street continued from the preceding supplemental sheet."
+        },
+        {
+          "street": "Park Place",
+          "number": "1675",
+          "line": "51",
+          "note": "Street continued from the preceding supplemental sheet."
+        },
+        {
+          "street": "Park Place",
+          "number": "1681",
+          "line": "58",
+          "note": "Street continued from the preceding supplemental sheet."
+        },
+        {
+          "street": "Park Place",
+          "number": "1681",
+          "line": "63",
+          "note": "Street continued from the preceding supplemental sheet."
+        }
+      ],
+      "note": "Street carried from sheet 61A."
+    },
+    {
+      "ed": "24-2027A",
+      "page": 15,
+      "sheet": "62A",
+      "complete": false,
+      "entries": [
+        {
+          "street": "Ralph Avenue",
+          "number": "483",
+          "line": "17"
+        }
+      ],
+      "note": "The upper entries and another Ralph Avenue number are faint."
+    },
+    {
+      "ed": "24-2027A",
+      "page": 16,
+      "sheet": "",
+      "complete": true,
+      "entries": [],
+      "note": "The last scanned side has empty address columns and no handwritten sheet number."
+    },
+    {
+      "ed": "24-2027B",
+      "page": 1,
+      "sheet": "1A",
+      "complete": true,
+      "entries": [
+        {
+          "street": "Prospect Place",
+          "number": "1646",
+          "line": "1"
+        },
+        {
+          "street": "Prospect Place",
+          "number": "1648",
+          "line": "6"
+        },
+        {
+          "street": "Prospect Place",
+          "number": "1650",
+          "line": "11"
+        }
+      ]
+    },
+    {
+      "ed": "24-2027B",
+      "page": 2,
+      "sheet": "1B",
+      "complete": true,
+      "entries": [
+        {
+          "street": "Prospect Place",
+          "number": "1654",
+          "line": "59"
+        },
+        {
+          "street": "Prospect Place",
+          "number": "1658",
+          "line": "74"
+        }
+      ]
+    },
+    {
+      "ed": "24-2027B",
+      "page": 3,
+      "sheet": "2A",
+      "complete": true,
+      "entries": [
+        {
+          "street": "Prospect Place",
+          "number": "1658",
+          "line": "1"
+        },
+        {
+          "street": "Prospect Place",
+          "number": "1660",
+          "line": "16"
+        },
+        {
+          "street": "Prospect Place",
+          "number": "1660",
+          "line": "25"
+        },
+        {
+          "street": "Prospect Place",
+          "number": "1662",
+          "line": "35"
+        }
+      ]
+    },
+    {
+      "ed": "24-2027B",
+      "page": 4,
+      "sheet": "2B",
+      "complete": true,
+      "entries": [
+        {
+          "street": "Prospect Place",
+          "number": "1662",
+          "line": "41"
+        },
+        {
+          "street": "Prospect Place",
+          "number": "1664",
+          "line": "56"
+        },
+        {
+          "street": "Prospect Place",
+          "number": "1668",
+          "line": "71"
+        }
+      ]
+    },
+    {
+      "ed": "24-2027B",
+      "page": 5,
+      "sheet": "3A",
+      "complete": true,
+      "entries": [
+        {
+          "street": "Prospect Place",
+          "number": "1668",
+          "line": "1"
+        },
+        {
+          "street": "Prospect Place",
+          "number": "1670",
+          "line": "3"
+        },
+        {
+          "street": "Prospect Place",
+          "number": "1672",
+          "line": "21"
+        }
+      ]
+    },
+    {
+      "ed": "24-2027B",
+      "page": 6,
+      "sheet": "3B",
+      "complete": true,
+      "entries": [
+        {
+          "street": "Prospect Place",
+          "number": "1672",
+          "line": "41"
+        },
+        {
+          "street": "Prospect Place",
+          "number": "1676",
+          "line": "42"
+        },
+        {
+          "street": "Prospect Place",
+          "number": "1678",
+          "line": "67"
+        }
+      ]
+    },
+    {
+      "ed": "24-2027B",
+      "page": 7,
+      "sheet": "4A",
+      "complete": true,
+      "entries": [
+        {
+          "street": "Prospect Place",
+          "number": "1678",
+          "line": "1"
+        },
+        {
+          "street": "Prospect Place",
+          "number": "1680",
+          "line": "2"
+        },
+        {
+          "street": "Prospect Place",
+          "number": "1682",
+          "line": "18"
+        },
+        {
+          "street": "Prospect Place",
+          "number": "1684",
+          "line": "38"
+        }
+      ]
+    },
+    {
+      "ed": "24-2027B",
+      "page": 8,
+      "sheet": "4B",
+      "complete": true,
+      "entries": [
+        {
+          "street": "Prospect Place",
+          "number": "1684",
+          "line": "41"
+        },
+        {
+          "street": "Prospect Place",
+          "number": "1688",
+          "line": "60"
+        }
+      ]
+    },
+    {
+      "ed": "24-2027B",
+      "page": 9,
+      "sheet": "5A",
+      "complete": true,
+      "entries": [
+        {
+          "street": "Prospect Place",
+          "number": "1688",
+          "line": "1"
+        },
+        {
+          "street": "Prospect Place",
+          "number": "1690",
+          "line": "3"
+        },
+        {
+          "street": "Prospect Place",
+          "number": "1692",
+          "line": "16"
+        }
+      ]
+    },
+    {
+      "ed": "24-2027B",
+      "page": 10,
+      "sheet": "5B",
+      "complete": true,
+      "entries": [
+        {
+          "street": "Prospect Place",
+          "number": "1694",
+          "line": "42"
+        },
+        {
+          "street": "Prospect Place",
+          "number": "1696",
+          "line": "53"
+        },
+        {
+          "street": "Prospect Place",
+          "number": "1700",
+          "line": "73"
+        }
+      ]
+    },
+    {
+      "ed": "24-2027B",
+      "page": 11,
+      "sheet": "6A",
+      "complete": false,
+      "entries": [
+        {
+          "street": "Prospect Place",
+          "number": "1702",
+          "line": "16"
+        },
+        {
+          "street": "Prospect Place",
+          "number": "1704",
+          "line": "29"
+        }
+      ],
+      "note": "Entries in the upper part of the page are crossed out as duplicates. A faint entry on line 14 needs review."
+    },
+    {
+      "ed": "24-2027B",
+      "page": 12,
+      "sheet": "6B",
+      "complete": true,
+      "entries": [
+        {
+          "street": "Prospect Place",
+          "number": "1704",
+          "line": "41"
+        },
+        {
+          "street": "Prospect Place",
+          "number": "1708",
+          "line": "42"
+        },
+        {
+          "street": "Howard Avenue",
+          "number": "446",
+          "line": "69"
+        }
+      ],
+      "note": "The street changes to Howard Avenue at line 69."
+    },
+    {
+      "ed": "24-2027B",
+      "page": 13,
+      "sheet": "7A",
+      "complete": true,
+      "entries": [
+        {
+          "street": "Howard Avenue",
+          "number": "446",
+          "line": "1"
+        },
+        {
+          "street": "Howard Avenue",
+          "number": "448",
+          "line": "6"
+        },
+        {
+          "street": "Howard Avenue",
+          "number": "450",
+          "line": "17"
+        },
+        {
+          "street": "Howard Avenue",
+          "number": "452",
+          "line": "24"
+        },
+        {
+          "street": "Howard Avenue",
+          "number": "454",
+          "line": "30"
+        }
+      ]
+    },
+    {
+      "ed": "24-2027B",
+      "page": 14,
+      "sheet": "7B",
+      "complete": true,
+      "entries": [
+        {
+          "street": "Howard Avenue",
+          "number": "456",
+          "line": "43",
+          "note": "Street continued from the preceding side."
+        },
+        {
+          "street": "Howard Avenue",
+          "number": "458",
+          "line": "52",
+          "note": "Street continued from the preceding side."
+        },
+        {
+          "street": "Howard Avenue",
+          "number": "466",
+          "line": "73",
+          "note": "Street continued from the preceding side."
+        }
+      ],
+      "note": "Street continued from sheet 7A."
+    },
+    {
+      "ed": "24-2027B",
+      "page": 15,
+      "sheet": "8A",
+      "complete": true,
+      "entries": [
+        {
+          "street": "Howard Avenue",
+          "number": "468",
+          "line": "1"
+        }
+      ]
+    },
+    {
+      "ed": "24-2027B",
+      "page": 16,
+      "sheet": "",
+      "complete": true,
+      "entries": [],
+      "note": "The reverse sheet has empty address columns and no handwritten sheet number."
+    },
+    {
+      "ed": "24-2027B",
+      "page": 17,
+      "sheet": "61A",
+      "complete": true,
+      "entries": [
+        {
+          "street": "Prospect Place",
+          "number": "1650",
+          "line": "1"
+        }
+      ]
+    },
+    {
+      "ed": "24-2027B",
+      "page": 18,
+      "sheet": "61B",
+      "complete": true,
+      "entries": [],
+      "note": "The address columns are blank."
+    }
+  ]
+}

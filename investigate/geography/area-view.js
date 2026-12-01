@@ -1,9 +1,10 @@
 import {addressExtent,documentedBlock,citedRows,streetCircuit} from "./evidence-areas.js";
 import {streetKey} from "./nyc-addresses.js";
 import {fetchRoadNetwork} from "./road-network.js";
+import {verifiedSharedReference,exportGeometry} from "./partition-view.js";
 
 const el=(tag,text)=>{const n=document.createElement(tag);if(text)n.textContent=text;return n;};
-const titles={address_extent:"Cited address extent",documented_block:"Documented whole block",street_circuit:"Candidate street circuit"};
+const titles={address_extent:"Address evidence footprint",documented_block:"Documented whole block",street_circuit:"Candidate street circuit",shared_partition:"Proposed ED polygon"};
 export const precisionLabel={point:"Modern address point",building:"Modern building match",parcel:"Modern parcel match",range:"Interpolated street range",candidate:"Location to verify"};
 const pages=r=>[r.page && "image "+r.page,r.sheet && "sheet "+r.sheet,r.line && "line "+r.line].filter(Boolean).join(" · ");
 
@@ -35,14 +36,17 @@ function evidenceList(rows,onRecord) {
   return list;
 }
 
-export function createAreaView({L,map,panel,contexts,colorFor,fit,getSearchBounds,life,onRecord}) {
+export function createAreaView({L,map,panel,contexts,colorFor,fit,getSearchBounds,life,onRecord,onGeometryChange}) {
   const fills=L.featureGroup().addTo(map),pins=L.featureGroup().addTo(map);
+  const shared=verifiedSharedReference(contexts);
   map.createPane("evidenceAreas").style.zIndex=390;
+  map.createPane("sharedDivider").style.zIndex=398;
   map.createPane("evidencePins").style.zIndex=450;
   let epoch=0,request=null,extent=null;
   function clear(){
     epoch++;request?.abort();request=null;extent=null;
     panel.replaceChildren();panel.hidden=true;fills.clearLayers();pins.clearLayers();
+    onGeometryChange?.([]);
   }
   function showExtent(){if(extent?.isValid())fit(extent,18);}
   function drawPins(reports) {
@@ -74,16 +78,35 @@ export function createAreaView({L,map,panel,contexts,colorFor,fit,getSearchBound
     panel.append(el("p","Checking cited locations and map geometry…"));
     const plans=Array.isArray(areas)?areas:[];
     const records=Array.isArray(rows)?rows:[];
-    const reports=await Promise.all(plans.map(async area=>{
+    let partition=null;
+    if(shared){
+      try {
+        const {partitionSharedBlock}=await import("./shared-partition.js");
+        if(signal.aborted || generation!==epoch)return [];
+        partition=partitionSharedBlock({reference:shared,contexts,rows:records});
+      }
+      catch {partition={drawn:false,note:"The shared block could not be partitioned with the available parcel and building geometry."};}
+    }
+    const pairDrawn=partition?.drawn && partition.areas?.length===2 &&
+      contexts.every(c=>partition.areas.some(a=>a.ed===c.ed && ["Polygon","MultiPolygon"].includes(a.geometry?.type)));
+    const scheduleRows=shared?records.filter(r=>["schedule","schedule_check"].includes(r.type) && r.street && r.houseNumber):[];
+    const reports=shared ? (pairDrawn ? partition.areas.map(a=>({...a,kind:"shared_partition",drawn:true,exportable:true})) :
+      contexts.map(c=>({ed:c.ed,kind:"shared_partition",drawn:false,exportable:false,records:scheduleRows.filter(r=>r.ed===c.ed),
+        note:"This district's internal boundary still needs review."}))) : await Promise.all(plans.map(async area=>{
       const ctx=contexts.find(c=>c.ed===area?.ed);
       const base={ed:area?.ed,kind:area?.kind,drawn:false,records:[],evidenceIds:[]};
       if(!ctx)return {...base,note:"This area does not belong to a selected ED."};
-      if(area.kind==="address_extent")return addressExtent(area,records,ctx.blockEvidence?.block);
+      if(area.kind==="address_extent"){
+        const result=addressExtent(area,records,ctx.blockEvidence?.block);
+        if(contexts.length>1)return {...result,drawn:false,geometry:null,
+          note:"The pins locate the cited schedules. A common perimeter and evidence for the interior division are still needed to draw the districts."};
+        return result;
+      }
       if(area.kind==="documented_block")return documentedBlock(area,records,contexts);
       if(area.kind!=="street_circuit")return {...base,note:"This area has no supported geometry."};
       const sources=citedRows(area,records).filter(r=>r.type==="description" && r.role!=="parent" && (!r.evidenceEd||r.evidenceEd===area.ed));
       const names=area.streets;
-      const withSources={...base,records:sources,evidenceIds:sources.map(r=>r.id)};
+      const withSources={...base,records:sources,evidenceIds:sources.map(r=>r.id),streets:names,circuitQuote:area.circuitQuote};
       if(!sources.length || !area.circuitQuote || !Array.isArray(names) || names.length<3 || names.length>10 ||
         names.some(s=>typeof s!=="string"||!s.trim()||s.length>100) || new Set(names.map(streetKey)).size!==names.length)
         return {...withSources,note:"A cited ED description naming the streets around the complete circuit is required."};
@@ -99,19 +122,50 @@ export function createAreaView({L,map,panel,contexts,colorFor,fit,getSearchBound
     }));
     if(signal.aborted || generation!==epoch)return [];
     panel.replaceChildren();
+    if(partition){
+      const section=el("section");section.className="geo-partition-summary";
+      section.append(el("strong",pairDrawn?"Shared boundary proposal":"Shared block under review"));
+      section.append(el("p",partition.note || (pairDrawn?"Both districts use the same interior edge.":"There is insufficient evidence to divide this block.")));
+      if(pairDrawn){
+        const q=partition.checks || {};
+        if(Number.isFinite(q.gapM2) && Number.isFinite(q.overlapM2)){
+          const meters=value=>value>0 && value<.01?"<0.01":Number(value).toLocaleString("en-US",{maximumFractionDigits:2});
+          section.append(el("p","Gap "+meters(q.gapM2)+" m² · overlap "+meters(q.overlapM2)+" m²"+
+            (Number.isFinite(q.splitBuildings)?" · buildings split "+q.splitBuildings:"")+"."));
+        }
+        for(const line of partition.boundaries || []){
+          L.geoJSON(line,{pane:"sharedDivider",style:{color:"#311e40",weight:3,dashArray:"7 4",pane:"sharedDivider"}}).addTo(fills)
+            .bindTooltip(el("span","Proposed shared ED boundary"));
+        }
+      }
+      const reviews=partition.reviews || [];
+      const disagreement=reviews.filter(s=>s.includes("differs from the written frontage"));
+      for(const note of disagreement)section.append(el("p",note));
+      const additional=reviews.filter(s=>!disagreement.includes(s));
+      if(additional.length){
+        const details=el("details"),list=el("ul");
+        details.append(el("summary","Locations and assumptions to review"));
+        for(const note of additional)list.append(el("li",note));
+        details.append(list);section.append(details);
+      }
+      panel.append(section);
+    }
     if(!reports.length){
       panel.append(el("p","No area could be drawn from the cited evidence. Inspect the matched address pins and original pages."));
       return [];
     }
     extent=L.latLngBounds([]);
     for(const r of reports){
-      const group=el("section");group.className="geo-area-summary";group.style.setProperty("--ed-color",colorFor(r.ed));
+      r.exportable=!!r.drawn && ["shared_partition","documented_block","street_circuit"].includes(r.kind);
+      const group=el("section");group.className="geo-area-summary";group.dataset.kind=r.kind;group.style.setProperty("--ed-color",colorFor(r.ed));
       const title=(r.ed?"ED "+r.ed+" · ":"")+(titles[r.kind]||"Area");
       group.append(el("strong",title),el("p",r.note));
+      if(r.kind==="address_extent"&&r.drawn)group.append(el("p","This footprint shows how far the cited addresses extend. It is excluded from the ED polygon download."));
       const references=r.records || [];
       if(r.drawn){
-        const layer=L.geoJSON(r.geometry,{pane:"evidenceAreas",style:{pane:"evidenceAreas",color:colorFor(r.ed),weight:3,
-          dashArray:r.kind==="documented_block"?null:"7 5",fillColor:colorFor(r.ed),fillOpacity:.19}}).addTo(fills);
+        const layer=L.geoJSON(r.geometry,{pane:"evidenceAreas",style:{pane:"evidenceAreas",color:colorFor(r.ed),
+          weight:r.kind==="shared_partition"?1.3:2.5,dashArray:r.kind==="address_extent"?"2 6":r.kind==="street_circuit"?"7 5":null,
+          fillColor:colorFor(r.ed),fillOpacity:r.kind==="address_extent"?.05:.24}}).addTo(fills);
         const popup=el("div");popup.className="geo-area-popup";popup.append(el("strong",title),el("p",r.note),evidenceList(references,onRecord));
         layer.bindTooltip(el("span",title)).bindPopup(popup);
         const bounds=layer.getBounds();extent.extend(bounds);
@@ -123,7 +177,8 @@ export function createAreaView({L,map,panel,contexts,colorFor,fit,getSearchBound
       }
       panel.append(group);
     }
-    drawPins(reports);
+    if(!shared)drawPins(reports);
+    onGeometryChange?.(exportGeometry(reports,contexts,shared,partition?.checks,[...(partition?.reviews||[]),shared?.note].filter(Boolean)));
     if(extent.isValid())showExtent();
     else{
       const sparse=reports.flatMap(r=>r.records || []).filter(r=>r.point?.length===2);

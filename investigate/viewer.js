@@ -1,15 +1,18 @@
 import {getContext} from './catalog.js';
-import {getSources} from './sources.js?v=20261201-3';
+import {getSources} from './sources.js?v=20261201-5';
 import {analyzeAddresses, suggestBoundary, getDefaultEndpoint, getCachedAnalysis, getLegacyAnalysis} from './analysis.js?v=20261201-4';
-import {renderGenericMap} from './geography.js?v=20261201-4';
+import {renderGenericMap} from './geography.js?v=20261201-5';
 import {streetKey} from './geography/nyc-addresses.js';
 import {districtColor} from './geography/evidence-areas.js';
 import {MODEL_OPTIONS, DEFAULT_MODEL} from './models.js';
 import {accessControls} from './access-controls.js';
-import {isManhattan645, loadManhattan645, reviewTranscriptions} from './case-review.js';
+import {isManhattan645, isBrooklyn2027, loadManhattan645, loadBrooklyn2027, caseFile, attachFabric, augmentCaseAddresses, reviewTranscriptions} from './case-review.js?v=20261201-5';
+import {bindBoundarySave} from './save-boundaries.js';
+import {withParentTargets,parentFromReadings} from './shared-parent-evidence.js';
 import {buildSuggestionEvidence} from './suggestion-evidence.js';
 
 const $ = id => document.getElementById(id);
+const setBoundarySave=bindBoundarySave($('save-boundaries'),$('save-boundaries-status'));
 const color = ['#12656b', '#a33914'];
 const precisionText = {point:'Modern address point',building:'Modern building',parcel:'Tax lot',range:'Address range',candidate:'Possible historic lots',unlocated:'Unlocated'};
 const labels = {description:'Original ED description (microfilm)',schedule:'Population schedule',map:'Historical ED map'};
@@ -138,13 +141,17 @@ function renderScan(){
       const bounds=[x,y,x+w,y+hgt];union=union?[Math.min(union[0],x),Math.min(union[1],y),Math.max(union[2],x+w),Math.max(union[3],y+hgt)]:bounds;
       if(cleanED(ed)===cleanED(ctx.ed))selected=box;
     }
-    if(state.tab==='description')for(const r of regs){if(!r.ed||ctxFor(r.ed))mark([r.x,r.y,r.w,r.h],shade(r.ed)===color[1]?'a':'b',r.ed);}
+    if(state.tab==='description'||state.tab==='map'){
+      for(const r of regs){
+        if(!r.ed||ctxFor(r.ed)||src.role==='parent')mark([r.x,r.y,r.w,r.h],r.ed&&ctxFor(r.ed)&&shade(r.ed)===color[1]?'a':'b',r.ed||ctx.ed);
+      }
+    }
     if(state.tab==='schedule'){
       for(const {ref} of visibleRefs)if(ref.rowBox?.length===4)mark(ref.rowBox,'row',ctx.ed);
       if(state.ref?.rowBox?.length===4)mark(state.ref.rowBox,'row',ctx.ed);
       focusBox=state.ref?.rowBox?.length===4?state.ref.rowBox:null;
     }else focusBox=union?[union[0],union[1],union[2]-union[0],union[3]-union[1]]:selected;
-    $('focus-entry').hidden=!focusBox;$('focus-entry').textContent=state.tab==='schedule'?'Focus row':'Focus entry';
+    $('focus-entry').hidden=!focusBox;$('focus-entry').textContent=state.tab==='schedule'?'Focus row':state.tab==='map'?'Focus block':'Focus entry';
     if(focusBox)scan.focus(focusBox);
   };
   img.onerror=()=>{if(ticket===state.scanRequest)$('scan-status').textContent='The image could not load.'+(url?' Open the archive source below to inspect it.':'');};
@@ -233,11 +240,16 @@ function showPilotBoundary(){
   }
   box.append(list);
 }
+let mapGeneration=0;
 function setupMap(){
-  state.generic?.destroy();state.generic=null;
+  const generation=++mapGeneration;
+  state.generic?.destroy();state.generic=null;setBoundarySave([],[]);
+  const scope=state.contexts;
   $('generic-map').replaceChildren();$('generic-map').hidden=false;$('pilot-map').hidden=!state.pilot;$('lot-diagram').hidden=!state.pilot;
   $('boundary-info').replaceChildren();$('boundary-info').hidden=true;
-  state.generic=renderGenericMap($('generic-map'),{contexts:state.contexts,addresses:state.addresses,onSelect:a=>selectAddress(a,a.refs?.[0]),onRecord:openCitation,onLocated:results=>{
+  state.generic=renderGenericMap($('generic-map'),{contexts:scope,addresses:state.addresses,onSelect:a=>selectAddress(a,a.refs?.[0]),onRecord:openCitation,
+    getEvidenceRows:evidenceForSuggestion,onGeometryChange:features=>{if(generation===mapGeneration)setBoundarySave(scope,features);},onLocated:results=>{
+    if(generation!==mapGeneration)return;
     for(const r of results){
       if(!r.address)continue;
       Object.assign(r.address,{point:r.point||null,precision:r.point?r.precision||'range':'unlocated',locationSource:r.source||'',
@@ -314,7 +326,7 @@ function renderPages(){
   }
   $('coverage').textContent=completed+' of '+total+' images checked · '+state.addresses.length+' distinct address entries'+(flagged?' · '+flagged+' need review':'')+(state.pilot?' · Curated Brooklyn case':'');
   if(state.caseData){
-    const counts=state.contexts.filter(isManhattan645).map(c=>c.ed+': '+state.addresses.filter(a=>a.ed===c.ed).length);
+    const counts=state.contexts.filter(c=>state.caseData.eds.includes(c.ed)).map(c=>c.ed+': '+state.addresses.filter(a=>a.ed===c.ed).length);
     $('coverage').textContent+=' · '+counts.join(', ');
   }
 }
@@ -340,7 +352,7 @@ function setupModels(){
       if(id==='extraction-model'){
         $('test-result').hidden=true;setStatus('');refreshReadings();
       }else{
-        state.generic?.clearCandidates();$('boundary-info').hidden=true;setStatus('','info','boundary');
+        state.generic?.clearCandidates(true);$('boundary-info').hidden=true;setStatus('','info','boundary');
       }
     });
   }
@@ -375,6 +387,7 @@ async function refreshReadings(){
     state.reviews=state.pilot.pages.filter(s=>ctxFor(s.ed));
     $('previous-readings').hidden=true;
   }else setReadings(cached,legacy);
+  augmentCaseAddresses(state.addresses,contexts);
   if(state.caseData||state.pilot){
     const key=(a,r)=>[a.ed,streetKey(a.street),a.number,r.page,String(r.line)].join('|');
     const boxes=new Map();
@@ -435,6 +448,19 @@ function openCitation(r){
 function renderCaseEvidence(){
   const box=$('case-evidence');box.replaceChildren();box.hidden=!state.caseData;
   if(box.hidden)return;
+  if(state.contexts.some(isBrooklyn2027)){
+    const ed=state.contexts.find(isBrooklyn2027).ed;
+    box.append(node('h3','Tract 359 · Block F, Brooklyn'));
+    const note=node('p','The written descriptions give Prospect Place to A and Park Place to B. The schedule sheets show A on Park Place and B on Prospect Place. Both sources associate Ralph Avenue with A and Howard Avenue with B.');
+    note.append(document.createTextNode(' '),button('Read the microfilm',()=>openRecord('description',{ed,page:1}),'record-link'));box.append(note);
+    for(const c of state.contexts.filter(isBrooklyn2027)){
+      const a=c.ed.endsWith('A');
+      box.append(button(c.ed+' · '+(a?'1727 Park Place':'1646 Prospect Place'),()=>openCitation({
+        ed:c.ed,page:1,sheet:'1A',line:'1',street:a?'Park Place':'Prospect Place',houseNumber:a?'1727':'1646'
+      }),'record-link'));
+    }
+    return;
+  }
   box.append(node('h3','Tract 40 · Block D, Manhattan'));
   for(const c of state.contexts.filter(isManhattan645)){
     const a=c.ed.toUpperCase().endsWith('A');
@@ -454,7 +480,7 @@ function renderCaseEvidence(){
   if(atlas){const lots=node('p');lots.append(external('Inspect the 1930 lots and buildings on Bromley plate 29',atlas.url));box.append(lots);}
 }
 function evidenceForSuggestion(){
-  return buildSuggestionEvidence(state.contexts,state.addresses,state.reviews,state.sources,state.conflicts||[]);
+  return withParentTargets(state.contexts,buildSuggestionEvidence(state.contexts,state.addresses,state.reviews,state.sources,state.conflicts||[]));
 }
 async function displaySuggestion(result,rows,controller){
   const map=state.generic,ticket=state.request;
@@ -462,7 +488,7 @@ async function displaySuggestion(result,rows,controller){
   const box=$('boundary-info');box.hidden=false;
   const reports=await map.showAreas(result.areas||[],rows);
   if(ticket!==state.request||controller.signal.aborted||map!==state.generic)return;
-  const drawn=reports.filter(r=>r.drawn);
+  const drawn=reports.filter(r=>r.drawn&&r.exportable);
   box.replaceChildren(node('h3',(drawn.length?'Proposed area':'Boundary evidence')+' · '+modelName(result.model)));
   const summary=node('details'),body=node('div');
   summary.append(node('summary','Model assessment and original records'),body);box.append(summary);
@@ -505,8 +531,8 @@ async function displaySuggestion(result,rows,controller){
     list.append(li);
   }
   body.append(list);for(const issue of result.unresolved||[])body.append(node('p',issue));
-  const message=drawn.length?drawn.length+' proposed '+(drawn.length===1?'area drawn':'areas drawn')+' on the map. Select a marker to see its census entry.':
-    'No supported polygon could be drawn. Review the address markers and the cited records below.';
+  const message=drawn.length?drawn.length+' candidate ED '+(drawn.length===1?'polygon':'polygons')+' ready to save. Select a marker to see its census entry.':
+    'The available records locate the addresses. The ED perimeter still needs review.';
   setStatus(message,'info','boundary');
   $('map-heading').scrollIntoView({block:'nearest'});
 }
@@ -523,6 +549,27 @@ async function waitForMatches(map,signal){
       onAbort=()=>reject(signal.reason);signal.addEventListener('abort',onAbort,{once:true});
     })]);
   }finally{signal.removeEventListener('abort',onAbort);}
+}
+async function locateSharedParent(result,evidence,controller,ticket){
+  const proposal=parentFromReadings(state.contexts,result,evidence);
+  if(!proposal||state.contexts[0].state.toLowerCase()!=='ny'||
+    !['bronx-county','kings-county','new-york-county','queens-county','richmond-county'].includes(state.contexts[0].countyId))return;
+  const addresses=state.addresses.filter(a=>['point','building'].includes(a.precision)&&a.point&&!a.outsideBlock&&
+    !/[?]/.test(a.number+a.street)&&a.refs.some(r=>!r.observedEd||r.observedEd.toUpperCase()===a.ed));
+  if(proposal.eds.some(ed=>!addresses.some(a=>a.ed===ed)))return;
+  const {resolveNYCBlock,loadNYCBlockFabric}=await import('./geography/nyc-block-fabric.js');
+  setStatus('Matching the common block to its four named streets and checking building footprints.','info','boundary');
+  const signal=controller.signal;
+  const ring=await resolveNYCBlock({countyId:state.contexts[0].countyId,streets:proposal.parent.streets,points:addresses.map(a=>a.point)},signal);
+  if(!ring||ticket!==state.request||signal.aborted)return;
+  const fabric=await loadNYCBlockFabric({...ring,verifiedParent:true},signal);
+  if(!fabric||ticket!==state.request||signal.aborted)return;
+  const reference=attachFabric(ring,fabric);
+  Object.assign(reference,{verifiedParent:true,eds:proposal.eds,
+    note:'The original parent and both child rows name the same block. The four perimeter streets and the modern block were matched. The interior line is a candidate for review.'});
+  reference.sources.push(...[proposal.parent,...proposal.children].map(r=>({name:r.ed+' · original block description',url:r.url})));
+  for(const ctx of state.contexts)ctx.blockEvidence=reference;
+  setupMap();await waitForMatches(state.generic,signal);
 }
 async function submitAI(event){
   event.preventDefault();if(state.job||!state.contexts.length)return;
@@ -545,7 +592,13 @@ async function submitAI(event){
       if(!evidence.some(r=>r.street||r.type==='description'))throw new Error('This district has no address or description evidence to map.');
       notify('Reviewing the addresses and original ED descriptions with '+modelName(model)+'…');
       const result=await suggestBoundary({...opt,context:state.contexts[0],districts:state.contexts.map(c=>c.ed),evidence});
-      if(ticket===state.request&&!controller.signal.aborted)await displaySuggestion(result,evidence,controller);
+      if(ticket!==state.request||controller.signal.aborted)return;
+      let unavailable=false;
+      try{await locateSharedParent(result,evidence,controller,ticket);}catch(err){if(controller.signal.aborted)throw err;unavailable=true;}
+      if(ticket===state.request&&!controller.signal.aborted){
+        await displaySuggestion(result,evidence,controller);
+        if(unavailable)$('boundary-info').append(node('p','The common block or its modern parcel and building geometry could not be verified. Check the cited records.'));
+      }
       return;
     }
     let contexts=state.contexts;
@@ -585,7 +638,8 @@ function comparisonId(c){
   return suffix?suffix[1]+(suffix[2]==='A'?'B':'A'):'';
 }
 async function load(){
-  const ticket=++state.request;state.job?.abort();state.job=null;lockJob(false);state.generic?.destroy();state.generic=null;
+  ++mapGeneration;
+  const ticket=++state.request;state.job?.abort();state.job=null;lockJob(false);state.generic?.destroy();state.generic=null;setBoundarySave([],[]);
   $('workspace').hidden=true;
   const p=new URLSearchParams(location.search),c=await getContext(p);
   if(ticket!==state.request)return;
@@ -595,10 +649,11 @@ async function load(){
   let comparison=comparisonId(c),other=(c.choices||[]).find(o=>cleanED(o.ed)===cleanED(comparison)&&cleanED(o.ed)!==cleanED(c.ed));
   const newContexts=[c];if(other){const url=new URL(other.url,location.href),peer=await getContext(url.searchParams);if(ticket!==state.request)return;newContexts.push(peer);}
   state.contexts=newContexts;
-  if(newContexts.some(isManhattan645)){
-    const caseData=await loadManhattan645();if(ticket!==state.request)return;
+  if(newContexts.some(isManhattan645)||newContexts.some(isBrooklyn2027)){
+    const caseData=newContexts.some(isManhattan645)?await loadManhattan645():await loadBrooklyn2027();
+    if(ticket!==state.request)return;
     state.caseData=caseData;
-    for(const ctx of newContexts.filter(isManhattan645)){
+    for(const ctx of newContexts.filter(ctx=>caseData.eds.includes(ctx.ed))){
       ctx.blockEvidence=caseData.blockEvidence;
       ctx.verifiedPages=caseData.verifiedPages.filter(p=>p.ed===ctx.ed);
     }
@@ -619,8 +674,10 @@ async function load(){
   }));
   if(ticket!==state.request)return;
   if(state.pilot){
-    for(const ctx of all)ctx.blockEvidence={block:state.pilot.map.block,frontages:[],sources:[],
-      note:'The original materials identify the parent block. The lot diagram below shows the proposed internal division and its evidence.'};
+    const fabric=await caseFile('brooklyn-2013-fabric.json');if(ticket!==state.request)return;
+    const reference=attachFabric({block:state.pilot.map.block,frontages:[],sources:state.pilot.sources||[],
+      note:'The original materials identify the parent block. The lot diagram shows evidence for the proposed internal division.'},fabric);
+    for(const ctx of all)ctx.blockEvidence=reference;
   }
   const legacy=await getLegacyAnalysis(all);if(ticket!==state.request)return;
   state.legacy=legacy;$('workspace').hidden=false;
@@ -644,5 +701,5 @@ window.addEventListener('popstate',start);$('search').addEventListener('input',r
 $('analysis').addEventListener('submit',submitAI);
 $('boundary-form').addEventListener('submit',submitAI);
 $('cancel').addEventListener('click',()=>state.job?.abort());
-$('cancel-boundary').addEventListener('click',()=>{state.job?.abort();state.generic?.clearCandidates();});
+$('cancel-boundary').addEventListener('click',()=>{state.job?.abort();state.generic?.clearCandidates(true);});
 setupModels();start();

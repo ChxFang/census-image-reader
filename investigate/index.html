@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>Investigate a boundary · Census Records</title>
-  <link rel="stylesheet" href="viewer.css?v=20261201-4">
+  <link rel="stylesheet" href="viewer.css?v=20261201-5">
 </head>
 <body>
 <header class="mast"><a class="brand" href="../"><i aria-hidden="true"></i>Census Records</a><a id="reader" href="../">Back to census reader</a></header>
@@ -71,6 +71,10 @@
           <p id="boundary-status" class="operation-status" role="status" aria-live="polite" hidden></p>
         </form>
         <div id="generic-map"></div>
+        <div class="boundary-save">
+          <button id="save-boundaries" type="button" class="secondary" disabled>Save polygons</button>
+          <span id="save-boundaries-status" role="status" aria-live="polite">Available when a candidate ED polygon is drawn.</span>
+        </div>
         <details id="lot-diagram" class="lot-diagram" hidden><summary>Brooklyn lots and proposed division</summary>
           <div id="pilot-map" hidden>
             <div class="tools map-tools"><div id="color-key" class="controls"></div><div class="controls"><button type="button" id="map-out" aria-label="Zoom out of address map">−</button><button type="button" id="map-fit">Fit block</button><button type="button" id="map-in" aria-label="Zoom in on address map">+</button></div></div>
@@ -96,6 +100,6 @@
     <details class="sources"><summary>Map and archival sources</summary><ul id="sources"></ul></details>
   </div>
 </main>
-<script type="module" src="viewer.js?v=20261201-4"></script>
+<script type="module" src="viewer.js?v=20261201-5"></script>
 </body>
 </html>

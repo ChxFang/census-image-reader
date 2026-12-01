@@ -28,6 +28,9 @@
 .geo-area-summary p,.geo-area-popup p {margin:.3rem 0}
 .geo-area-summary button {min-height:1.9rem;padding:.2rem .5rem}
 .geo-area-summary details {margin:.35rem 0}
+.geo-partition-summary {padding:.45rem .7rem;background:#f7f4fa;border:1px solid #ded5e5;border-radius:.3rem}
+.geo-partition-summary p {margin:.3rem 0}
+.geo-area-summary[data-kind="address_extent"] {border-left-style:dotted;background:transparent}
 .geo-area-popup {max-height:15rem;overflow:auto}
 .geo-area-popup .geo-evidence-list {margin:.4rem 0;padding-left:1rem}
 .geo-area-popup .geo-evidence-list a {color:#562779;text-decoration:underline}

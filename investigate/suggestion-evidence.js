@@ -129,6 +129,9 @@ export function buildSuggestionEvidence(contexts, addresses = [], reviews = [], 
       if (['point','building','parcel','range','candidate'].includes(a.precision) && Array.isArray(a.point) && a.point.length === 2 &&
           a.point.every(Number.isFinite) && Math.abs(a.point[0]) <= 180 && Math.abs(a.point[1]) <= 90) {
         Object.assign(row, {point:a.point,precision:a.precision,locationNote:text(a.locationNote),locationSource:text(a.locationSource)});
+        if (a.bbl) row.bbl=text(a.bbl);
+        if (a.bin) row.bin=text(a.bin);
+        if (exact) row.verified=true;
       }
       if (!row.raw && !row.street && !row.houseNumber && !row.note) row.note = 'Address cells were unreadable.';
       groupedAddresses[district - 1].push(row);

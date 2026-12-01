@@ -73,6 +73,12 @@ an index note may give only an assembly district or tract. A frame may list many
 In readings, quote only text legible in the exact target ED row, associate it with its evidence ID and ED, and
 keep spelling and qualifiers such as "part", "except" and "show separately". Omit a reading if the label or
 row cannot be verified. Never attribute a neighboring row, a parent ED or its boundary to a subdivision.
+For a parent-row citation, read the separately printed unsuffixed ED only if visible. When comparing two
+lettered subdivisions of one block, include the printed ED number, tract, block designation, part qualifier
+and the full street list in each verbatim row quotation, including the verified parent row. Distinguish the
+street list in the description from the streets on which the enumerator actually recorded households.
+Two groups of address points only show address coverage. When a single common outer perimeter is supported,
+the two EDs share one internal division. Review building footprints and parcel limits when they are supplied.
 Flag original references to an institution, address, map block, corner or another ED for human examination.
 In observations, identify specific buildings, street frontages or address patterns a researcher can inspect
 and cite their schedule or microfilm evidence IDs. Prioritize the few most informative examples with page/line.
