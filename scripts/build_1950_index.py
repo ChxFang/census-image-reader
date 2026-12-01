@@ -3,8 +3,8 @@
     python scripts/build_1950_index.py
     python scripts/build_1950_index.py --source ny.json --output-json index-1950.json
 
-The default destination is the data-1950 script in the repository's index.html.
-No population schedule images are downloaded.
+The default destination is data/1950/ny.json. Use --html to update a copy of
+the older reader with an embedded index. No schedule images are downloaded.
 """
 
 import argparse
@@ -160,8 +160,8 @@ def main(state="New York", abbreviation="NY", element="data-1950", corrections=C
     parser = argparse.ArgumentParser(description=f"Rebuild the reader's 1950 {state} index from NARA's metadata.")
     parser.add_argument("--source", type=Path, help=f"local copy of NARA's metadata/json/{filename}")
     output = parser.add_mutually_exclusive_group()
-    output.add_argument("--html", type=Path, default=PROJECT / "index.html", help="HTML reader to update")
-    output.add_argument("--output-json", type=Path, help="write only the compact index to this file")
+    output.add_argument("--html", type=Path, help="update an older HTML reader's embedded index")
+    output.add_argument("--output-json", type=Path, help=f"alternate JSON file (default: data/1950/{filename})")
     args = parser.parse_args()
     if args.source:
         with args.source.open("rb") as stream:
@@ -172,10 +172,12 @@ def main(state="New York", abbreviation="NY", element="data-1950", corrections=C
             source = json.load(stream)
     index = build(source, state, abbreviation, corrections, additions)
     encoded = json.dumps(index, separators=(",", ":"), ensure_ascii=True).replace("<", r"\u003c").encode("ascii")
-    if args.output_json:
-        replace_file(args.output_json, encoded)
-    else:
+    if args.html:
         write_html(args.html, encoded, element)
+    else:
+        target = args.output_json or PROJECT / "data" / "1950" / filename
+        target.parent.mkdir(parents=True, exist_ok=True)
+        replace_file(target, encoded)
     print(json.dumps(index["counts"]))
 
 

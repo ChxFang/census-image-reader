@@ -1,4 +1,4 @@
-"""Rebuild the Pennsylvania 1950 schedule index embedded in index.html.
+"""Rebuild the Pennsylvania 1950 schedule index in data/1950/pa.json.
 
     python scripts/build_1950_pa_index.py
     python scripts/build_1950_pa_index.py --source pa.json --output-json pa1950.json
