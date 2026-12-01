@@ -110,10 +110,14 @@ select:not([multiple]) {
   background-color: #d8e0dc;
   background-image: linear-gradient(135deg, rgb(255 255 255 / 18%), transparent 60%);
 }
-.scan-stage { width: 100%; height: 100%; display: block; }
-.scan-stage img, .scan-stage #scan {
-  display: block; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: contain;
+.image-well { overflow-anchor: none; }
+.scan-stage {
+  width: max-content; height: max-content; min-width: 100%; min-height: 100%;
+  display: grid; place-items: center; user-select: none;
 }
+.scan-stage img { display: block; width: 0; height: 0; max-width: none; max-height: none; }
+.image-well.can-pan .scan-stage { cursor: grab; }
+.image-well.is-dragging, .image-well.is-dragging .scan-stage { cursor: grabbing; }
 .message { position: absolute; z-index: 2; left: 50%; top: 50%; transform: translate(-50%, -50%);
   margin: 0; width: max-content; max-width: 90%; padding: .65rem 1rem; border-radius: 4px;
   text-align: center; background: #fdfdf8; color: var(--quiet); box-shadow: 0 1px 8px rgb(20 35 39 / 9%); font-size: .94rem; }
@@ -144,6 +148,7 @@ select:not([multiple]) {
   .hero p { font-size: .96rem; }
   .scan-tools, .viewer-head { flex-wrap: wrap; }
   .scan-tools { gap: .42rem .75rem; }
+  #pan-help { order: 1; flex-basis: 100%; }
   .viewer-head { gap: .5rem; padding: .8rem; }
   .main-action { min-height: 37px; font-size: .87rem; padding: .43rem .66rem; }
   .page-controls, .zoom-controls { min-height: 35px; }
@@ -161,7 +166,7 @@ select:not([multiple]) {
 </head>
 <body>
 <header class="masthead">
-  <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>Census Reading Room</span></div>
+  <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>Census Records</span></div>
   
 </header>
 <main class="wrap">
@@ -182,9 +187,10 @@ select:not([multiple]) {
       <a id="open-page" class="main-action" target="_blank" rel="noopener">View this page at NARA</a></div>
       <div class="scan-tools">
         <div class="page-controls"><button type="button" id="prev">Previous</button><span class="status" id="counter" aria-live="polite"></span><button type="button" id="next">Next</button></div>
-        <div class="zoom-controls"><button type="button" id="zoom-out" aria-label="Zoom out">−</button><button type="button" id="zoom-fit">Fit</button><button type="button" id="zoom-in" aria-label="Zoom in">+</button></div>
+        <span class="status" id="pan-help">Double-click to zoom. Drag to move.</span>
+        <div class="zoom-controls"><button type="button" id="zoom-out" aria-label="Zoom out">-</button><button type="button" id="zoom-fit" aria-label="Fit whole page">Fit</button><button type="button" id="zoom-in" aria-label="Zoom in">+</button></div>
       </div>
-      <div class="picture"><div class="image-well" id="well" tabindex="0" aria-label="Scan preview. Scroll to inspect a magnified page."><div id="stage" class="scan-stage"><img id="scan" alt="" decoding="async" referrerpolicy="no-referrer"></div><div class="message" id="image-state" role="status"></div></div></div>
+      <div class="picture"><div class="image-well" id="well" tabindex="0" role="region" aria-label="Scan preview" aria-describedby="pan-help"><div id="stage" class="scan-stage"><img id="scan" alt="" draggable="false" decoding="async" referrerpolicy="no-referrer"></div><div class="message" id="image-state" role="status"></div></div></div>
       <div class="viewer-foot"><div class="film" id="film"></div><div class="foot-actions"><a id="raw" target="_blank" rel="noopener">Original JPG</a><button type="button" id="copy">Copy NARA page link</button></div></div>
       <p id="catalog-note" role="status" hidden></p>
       <p id="copy-note" role="status" hidden></p>
@@ -232,25 +238,99 @@ function updateHash(){
   const params=new URLSearchParams({county,ed,page:String(page)});
   try{history.replaceState(null,"","#"+params);}catch{}
 }
-function applyZoom(value){
+const well = byId("well");
+const stage = byId("stage");
+let drag = null;
+let lastDragEnd = -Infinity;
+
+function viewportCenter() {
+  const box = well.getBoundingClientRect();
+  return { x: box.left + well.clientLeft + well.clientWidth / 2, y: box.top + well.clientTop + well.clientHeight / 2 };
+}
+
+function layoutScan(pointer) {
+  const scan = byId("scan");
+  if (!scan.naturalWidth || !scan.naturalHeight) return;
+  const before = scan.getBoundingClientRect();
+  const from = pointer || viewportCenter();
+  const fraction = (position, start, size) => size ? Math.max(0, Math.min(1, (position - start) / size)) : 0.5;
+  const x = fraction(from.x, before.left, before.width);
+  const y = fraction(from.y, before.top, before.height);
+
+  // Start with the fitted document itself, excluding the empty margins beside it.
+  const fit = Math.min(well.offsetWidth / scan.naturalWidth, well.offsetHeight / scan.naturalHeight);
+  scan.style.width = Math.floor(scan.naturalWidth * fit * zooms[zoom]) + "px";
+  scan.style.height = Math.floor(scan.naturalHeight * fit * zooms[zoom]) + "px";
+  if (zoom) {
+    const after = scan.getBoundingClientRect();
+    const to = pointer || viewportCenter();
+    well.scrollBy(after.left + x * after.width - to.x, after.top + y * after.height - to.y);
+  } else {
+    well.scrollTo(0, 0);
+  }
+  well.classList.toggle("can-pan", well.scrollWidth > well.clientWidth || well.scrollHeight > well.clientHeight);
+}
+
+function applyZoom(value, pointer) {
   zoom=Math.max(0,Math.min(zooms.length-1,value));
-  const stage=byId("stage");
-  stage.style.width=stage.style.height=String(zooms[zoom]*100)+"%";
+  layoutScan(pointer);
   byId("zoom-in").disabled=zoom===zooms.length-1;
   byId("zoom-out").disabled=zoom===0;
   byId("zoom-fit").textContent=zoom?Math.round(zooms[zoom]*100)+"%":"Fit";
-  byId("zoom-fit").title="Fit";
-  if(!zoom)byId("well").scrollTo(0,0);
+  byId("zoom-fit").title="Fit whole page";
 }
+
+function endDrag(event) {
+  if (!drag || (event && event.pointerId !== drag.id)) return;
+  const { id, moved } = drag;
+  drag = null;
+  if (moved) lastDragEnd = performance.now();
+  well.classList.remove("is-dragging");
+  if (well.hasPointerCapture(id)) well.releasePointerCapture(id);
+}
+
+stage.addEventListener("pointerdown", event => {
+  if (drag || event.pointerType === "touch" || !event.isPrimary || event.button !== 0 || !well.classList.contains("can-pan")) return;
+  event.preventDefault();
+  well.focus({ preventScroll: true });
+  drag = { id: event.pointerId, x: event.clientX, y: event.clientY, left: well.scrollLeft, top: well.scrollTop, moved: false };
+  well.setPointerCapture(event.pointerId);
+  well.classList.add("is-dragging");
+});
+well.addEventListener("pointermove", event => {
+  if (!drag || drag.id !== event.pointerId) return;
+  if (!(event.buttons & 1)) { endDrag(event); return; }
+  const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+  if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+  well.scrollTo(drag.left - dx, drag.top - dy);
+});
+for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) well.addEventListener(name, endDrag);
+window.addEventListener("blur", () => endDrag());
+well.addEventListener("dblclick", event => {
+  if (event.button !== 0 || scanState || performance.now() - lastDragEnd <= 350) return;
+  if (event.target === well || stage.contains(event.target)) applyZoom(zoom + 1, { x: event.clientX, y: event.clientY });
+});
+let lastWheelZoom = -Infinity;
+well.addEventListener("wheel", event => {
+  if (!(event.ctrlKey || event.metaKey) || scanState || !event.deltaY) return;
+  event.preventDefault();
+  const now = performance.now();
+  if (now - lastWheelZoom < 120) return;
+  lastWheelZoom = now;
+  applyZoom(zoom - Math.sign(event.deltaY), { x: event.clientX, y: event.clientY });
+}, { passive: false });
+new ResizeObserver(() => layoutScan()).observe(well, { box: "border-box" });
 function updateStatus(){byId("image-state").textContent=scanState==="error"?("The preview could not load. Open the page at NARA using the button above."):scanState?"Loading this scan from NARA\u2026":"";}
 function drawScan(){
   const next=document.createElement("img");next.id="scan";next.decoding="async";next.referrerPolicy="no-referrer";
   next.alt=countyName(county)+", ED "+ed+", "+page+" / "+images.length;
-  scanState="loading";updateStatus();applyZoom(0);
+  endDrag(); well.classList.remove("can-pan"); lastDragEnd = -Infinity; lastWheelZoom = -Infinity;
+  scanState="loading";updateStatus();
+  next.draggable=false;
   next.style.visibility="hidden";
-  next.onload=()=>{if(byId("scan")!==next)return;next.style.visibility="";scanState="";updateStatus();};
+  next.onload=()=>{if(byId("scan")!==next)return;layoutScan();next.style.visibility="";scanState="";updateStatus();};
   next.onerror=()=>{if(byId("scan")!==next)return;scanState="error";updateStatus();};
-  byId("stage").replaceChildren(next);next.src=currentURL();
+  stage.replaceChildren(next);well.scrollTo(0,0);applyZoom(0);next.src=currentURL();
 }
 function paint(){
   const name=images[page-1];
