@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://geocoding.geo.census.gov; base-uri 'none'; form-action 'none'">
+<title>Census address lookup</title></head><body>
+<script>
+// Census publishes JSONP rather than CORS. The parent gives this document an
+// opaque origin so the service cannot access the reader or an AI credential.
+window.addEventListener("message", function receive(event) {
+  if (event.source !== parent || event.data?.type !== "locate") return;
+  const {id, street, city, state} = event.data;
+  if (!Number.isSafeInteger(id) || id < 0 || typeof street !== "string" ||
+      street.length > 160 || typeof city !== "string" || city.length > 100 || !/^[A-Z]{2}$/.test(state)) return;
+  const callback = "censusResponse" + id;
+  const script = document.createElement("script");
+  const args = new URLSearchParams({street, city, state, benchmark: "Public_AR_Census2020",
+    vintage: "Census2020_Census2020", layers: "Counties", format: "jsonp", callback});
+  let timer;
+  function finish(data) {
+    clearTimeout(timer);
+    script.remove();
+    delete window[callback];
+    parent.postMessage({type:"located", id, ...data}, "*");
+  }
+  window[callback] = response => {
+    const matches = response?.result?.addressMatches;
+    if (!Array.isArray(matches)) return finish({error:true});
+    finish({matches: matches.slice(0, 100).map(m => ({
+      name: m.matchedAddress, point: [m.coordinates?.x, m.coordinates?.y],
+      county: m.geographies?.Counties?.[0]?.GEOID, parts: m.addressComponents
+    }))});
+  };
+  script.onerror = () => finish({error:true});
+  script.src = "https://geocoding.geo.census.gov/geocoder/geographies/address?" + args;
+  timer = setTimeout(() => finish({error:true}), 20000);
+  document.head.append(script);
+});
+</script></body></html>

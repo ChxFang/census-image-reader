@@ -1,0 +1,18 @@
+{
+  "name": "census-records-analysis",
+  "main": "server/worker.mjs",
+  "compatibility_date": "2025-11-01",
+  "workers_dev": true,
+  "observability": { "enabled": false },
+  "vars": {
+    "ALLOWED_ORIGINS": "https://chxfang.github.io",
+    "OPENAI_MODEL": "gpt-4.1"
+  },
+  "ratelimits": [
+    {
+      "name": "PROJECT_RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 60, "period": 60 }
+    }
+  ]
+}

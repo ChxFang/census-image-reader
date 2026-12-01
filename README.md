@@ -8,6 +8,10 @@ Browse original 1950 population schedules from 19 states and 1940 population sch
 
 ## Reading and sharing a scan
 
+Select **Investigate a boundary** beside the schedule selectors to compare the ED description microfilm, historical map and schedule addresses. The [Brooklyn 24-2013A/B example](https://chxfang.github.io/census-image-reader/investigate/?year=1940&state=NY&county=kings-county&ed=24-2013A&compare=24-2013B) opens with both EDs. Click **1417 Prospect Place** in the address table to open image 3 of A, sheet 2A, line 25. Its other references appear below the maps. **Suggest a boundary** shows two proposed segments and the evidence used for each.
+
+Browsing original records and the prepared case uses no AI credits. For other districts, the investigation opens the available historical sources and a modern reference map. If NARA associates several map sheets with the area, inspect their labels. Modern address-range matches indicate approximate positions. [Connect a personal or project AI account through a trusted analysis service](server/README.md) to transcribe a single image or the entire selected set. Completed AI page readings are saved in the current browser.
+
 Scroll over the image to zoom and drag to move it. The browser address links to the current image in this reader. **Copy NARA page link** copies the source link for that image. For 1950, the original JPEG opens directly and **View ED at NARA** opens the district's official search results. Image numbers include all scanned pages. For Port Chester ED 60-329, image 1 is the portfolio cover and image 2 is handwritten sheet 1.
 
 **Save this reader to your computer** downloads a single HTML file containing the available state indexes. It remembers the selected state and year in the filename. The indexes work locally. The scans load over the internet from the U.S. National Archives and Records Administration (NARA).

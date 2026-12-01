@@ -192,7 +192,7 @@ select:not([multiple]) {
         <div class="field"><label for="page">Image number</label><select id="page"></select></div>
       </div>
       <form class="quickfind" id="jump"><label for="find">Find a complete ED number</label><div class="input-row"><input id="find" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="24-2013A"><button type="submit">Find</button></div><p id="find-note" role="status" hidden></p></form>
-      <div class="sources"><a id="source" href="https://www.archives.gov/developer/1940-census" target="_blank" rel="noopener">NARA data source</a><a href="./index.html" id="portable" download="NY_1940_Census_Reader.html">Save this reader to your computer</a></div>
+      <div class="sources"><a id="investigate" class="main-action" href="./investigate/">Investigate a boundary</a><a id="source" href="https://www.archives.gov/developer/1940-census" target="_blank" rel="noopener">NARA data source</a><a href="./index.html" id="portable" download="NY_1940_Census_Reader.html">Save this reader to your computer</a></div>
     </aside>
     <section class="viewer" aria-labelledby="view-title">
       <div class="viewer-head"><div class="view-identity"><div class="subline" id="county-name"></div><h2 class="view-title" id="view-title"></h2></div>
@@ -474,6 +474,9 @@ function paint1950Links() {
   byId("film").textContent = details.join(" · ");
 }
 function paint(){
+  const investigation = new URL(location.protocol === "file:" ? "https://chxfang.github.io/census-image-reader/investigate/" : "./investigate/", location.href);
+  investigation.search = new URLSearchParams({year,state,county,ed,page:String(page),series});
+  byId("investigate").href = investigation.href;
   byId("page").value=String(page);byId("counter").textContent=page+" / "+images.length;
   byId("county-name").textContent=countyName(county);byId("view-title").textContent="ED "+ed;
   byId("prev").disabled=page===1;byId("next").disabled=page===images.length;
