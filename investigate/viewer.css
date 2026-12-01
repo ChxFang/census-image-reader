@@ -74,7 +74,9 @@ fieldset label {display:inline-flex;align-items:center;gap:.3rem}
 .service-fields label {display:grid;gap:.2rem;flex:1 1 16rem}
 .analysis p,#analysis-status {color:var(--muted);font-size:.9rem;margin:.5rem 0}
 #question-label {display:grid;gap:.2rem;font-weight:600;margin:.55rem 0}
-#analysis-status {margin:.65rem .9rem}
+#analysis-status {margin:.6rem 0 0;border-left:3px solid var(--purple,#52246f);padding:.4rem .65rem;background:white;color:#332143;font-weight:600}
+#analysis-status[data-kind="error"] {border-color:#a12d1d;color:#8a271a}
+.analysis [aria-invalid="true"] {border-color:#a12d1d}
 .test-result {margin:.7rem .9rem;padding:.75rem 1rem;border:1px solid var(--line);border-radius:4px}
 .test-result h3 {font-size:1rem;margin:0}.test-result p {font-size:.92rem;margin:.3rem 0}.test-result ul {max-height:16rem;overflow:auto;margin:.4rem 0;padding-left:1.4rem}
 .table-tools {padding:.68rem .9rem;flex-wrap:wrap;align-items:center;font-size:.92rem}

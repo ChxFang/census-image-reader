@@ -247,7 +247,7 @@ async function analyze(task, apiKey, env, requestSignal, fetcher) {
   let data;
   try {
     response = await fetcher(PROVIDER, {
-      method: "POST", redirect: "error", signal: controller.signal,
+      method: "POST", redirect: "manual", signal: controller.signal,
       headers: { Authorization: "Bearer " + apiKey, "Content-Type": "application/json" },
       body: JSON.stringify({
         model: env.OPENAI_MODEL || "gpt-4.1", store: false, instructions: task.instructions,
@@ -264,6 +264,7 @@ async function analyze(task, apiKey, env, requestSignal, fetcher) {
     requestSignal.removeEventListener("abort", abort);
     timeout.removeEventListener("abort", abort);
   }
+  if (response.status >= 300 && response.status < 400) throw new ApiError(502, "OpenAI returned an unexpected redirect. The analysis stopped.");
   if ([401,403].includes(response.status)) throw new ApiError(403, "The provider rejected the key or its model access.");
   if (response.status === 429) throw new ApiError(429, "The provider has reached its rate or billing limit.", "60");
   if (!response.ok) throw new ApiError(502, "The provider could not analyze this input. Check model access and the original scan.");

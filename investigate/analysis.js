@@ -7,7 +7,7 @@ export function getDefaultEndpoint() {
   return ["localhost","127.0.0.1"].includes(hostname) && port === "8787" ? origin : hostedAnalysis;
 }
 
-function serviceUrl(endpoint, path) {
+export function serviceUrl(endpoint, path) {
   if (!endpoint?.trim()) throw new Error("Enter your team's analysis service URL.");
   let url;
   try { url = new URL(endpoint); } catch { throw new Error("Enter a complete HTTPS service URL."); }
@@ -21,7 +21,10 @@ function serviceUrl(endpoint, path) {
 }
 
 async function request(endpoint, path, mode, key, body, signal) {
-  if (!key?.trim()) throw new Error(mode==="personal" ? "Enter your OpenAI API key." : "Enter your team access code.");
+  if (!key?.trim()) {
+    const error=new Error(mode==="personal" ? "Enter your personal OpenAI API key, then try again." : "Enter your team access code, then try again.");
+    error.field="credential";throw error;
+  }
   const response = await fetch(serviceUrl(endpoint,path), {
     method:"POST", headers:{"Content-Type":"application/json",Authorization:"Bearer " + key.trim(),"X-Analysis-Mode":mode},
     body:JSON.stringify(body), credentials:"omit", redirect:"error", referrerPolicy:"no-referrer", cache:"no-store", signal
@@ -98,13 +101,13 @@ export async function getCachedAnalysis(contexts) {
 
 export async function analyzeAddresses({contexts, mode, key, endpoint=getDefaultEndpoint(), onProgress, signal}) {
   const list = manifest(contexts);
-  let done = 0;
+  let done = 0, cachedPages = 0;
   for (const item of list) {
     signal?.throwIfAborted();
     const {context,page,id} = item;
     const read = async () => {
       const saved = await pageRecord(id);
-      if (saved) return saved;
+      if (saved) {cachedPages++;return saved;}
       onProgress?.({done,total:list.length,message:"Reading ED " + context.ed + ", " + page.label + "…"});
       const data = await request(endpoint,"/analyze-page",mode,key,{
         year:context.year,state:context.state,ed:context.ed,page:page.number,image:page.image
@@ -123,7 +126,7 @@ export async function analyzeAddresses({contexts, mode, key, endpoint=getDefault
     item.record = globalThis.navigator?.locks ? await navigator.locks.request("census-page:"+id,{signal},read) : await read();
     onProgress?.({done:++done,total:list.length,message:"Checked ED " + context.ed + ", " + page.label + "."});
   }
-  return result(list);
+  return {...result(list),cachedPages};
 }
 
 export async function suggestBoundary({context,mode,key,endpoint=getDefaultEndpoint(),evidence,question,signal}) {

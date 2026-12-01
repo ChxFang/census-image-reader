@@ -26,6 +26,18 @@ function completed(value) {
 }
 const never = () => assert.fail("This request must not call the upstream provider.");
 
+test("the Worker uses a compatible redirect mode and stops on an upstream redirect", async () => {
+  const calls = [];
+  const res = await handleRequest(request("/analyze-page",page),env,async (url,options) => {
+    calls.push(url);
+    assert.equal(options.redirect,"manual");
+    return Response.redirect("https://example.invalid/redirect-target",307);
+  });
+  assert.equal(res.status,502);
+  assert.match((await res.json()).error,/unexpected redirect/);
+  assert.deepEqual(calls,["https://api.openai.com/v1/responses"]);
+});
+
 test("health and validation have no model cost", async () => {
   const health = await handleRequest(new Request(origin + "/health"), {}, never);
   assert.deepEqual(await health.json(),{ok:true,projectEnabled:false,personalEnabled:true});

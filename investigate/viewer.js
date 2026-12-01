@@ -1,6 +1,6 @@
 import {getContext} from './catalog.js';
 import {getSources} from './sources.js';
-import {analyzeAddresses, suggestBoundary, getDefaultEndpoint, getCachedAnalysis} from './analysis.js';
+import {analyzeAddresses, suggestBoundary, getDefaultEndpoint, getCachedAnalysis, serviceUrl} from './analysis.js?v=20261201-2';
 import {renderGenericMap} from './geography.js';
 
 const $ = id => document.getElementById(id);
@@ -28,7 +28,10 @@ function external(label,url) {
   const link=node('a',label);const href=safeLink(url);
   if(href){link.href=href;link.target='_blank';link.rel='noopener noreferrer';} return link;
 }
-function setStatus(message) {$('analysis-status').hidden=!message;$('analysis-status').textContent=message;}
+function setStatus(message,kind='info') {
+  const status=$('analysis-status');
+  status.hidden=!message;status.dataset.kind=kind;status.textContent=message;
+}
 function recordLabel(r) {
   return [r.page?'Image '+r.page:'Open record',r.sheet?'sheet '+r.sheet:null,r.line?'line '+r.line:null].filter(Boolean).join(' · ');
 }
@@ -362,11 +365,24 @@ function displaySuggestion(result,rows){
 }
 async function submitAI(event){
   event.preventDefault();if(state.job)return;
-  const action=event.submitter?.value||'all';
-  const opt={mode:apiMode(),endpoint:$('endpoint').value.trim(),key:$('credential').value.trim()};
-  if(!opt.endpoint){setStatus('Enter the URL of your analysis service.');return;}
+    const submitter=event.submitter||$('test-one'),action=submitter.value;
+    const endpoint=$('endpoint'),credential=$('credential');
+    for(const field of [endpoint,credential])field.removeAttribute('aria-invalid');
+    endpoint.value=endpoint.value.trim()||getDefaultEndpoint();
+    const opt={mode:apiMode(),endpoint:endpoint.value,key:credential.value.trim()};
+    function invalid(field,message){
+      setStatus(message,'error');field.setAttribute('aria-invalid','true');
+      field.setAttribute('aria-describedby','analysis-status');field.focus();
+    }
+    try {serviceUrl(opt.endpoint,'/analyze-page');}
+    catch(err){invalid(endpoint,err.message);return;}
   const controller=new AbortController();state.job=controller;
   const ticket=state.request;$('cancel').hidden=false;
+    const originalLabel=submitter.textContent,started=Date.now();
+    const runningLabel=action==='suggest'?'Reviewing evidence':action==='test'?'Reading image':'Reading schedules';
+    submitter.textContent=runningLabel+'…';
+    const timer=setInterval(()=>{submitter.textContent=runningLabel+'… '+Math.floor((Date.now()-started)/1000)+' s';},1000);
+    $('test-result').hidden=true;
   for(const id of ['run','test-one','run-suggest','suggest','show-analysis','compare','source-ed'])$(id).disabled=true;
   try{
     if(action==='suggest'){
@@ -388,13 +404,16 @@ async function submitAI(event){
     if(ticket!==state.request)return;
     if(one||state.pilot)showTestResult(result,one?'AI page reading':'AI reading of selected schedules');
     if(!state.pilot)applyAnalysis((await getCachedAnalysis(state.contexts))||result);
-    setStatus('Analysis finished. Review the readings against the original records.');
+      setStatus(result.cachedPages===result.pages.length?'Opened the saved reading. No new AI request was sent.':'Analysis finished. Review the readings against the original records.');
   }catch(err){
     if(ticket!==state.request)return;
-    const canceled=controller.signal.aborted;setStatus(canceled?'Analysis canceled. Completed page readings are kept on this device.':(err?.message||'The analysis service could not complete the request.'));
+      const canceled=controller.signal.aborted;
+      if(err?.field==='credential'&&!canceled)invalid(credential,err.message);
+      else setStatus(canceled?'Analysis canceled. Completed page readings are kept on this device.':(err?.message||'The analysis service could not complete the request.'),canceled?'info':'error');
     if(!state.pilot){const partial=await getCachedAnalysis(state.contexts).catch(()=>null);if(partial?.pages?.length&&ticket===state.request)applyAnalysis(partial);}
   }finally{
-    if(state.job===controller){state.job=null;$('cancel').hidden=true;$('credential').value='';for(const id of ['run','test-one','run-suggest','suggest','show-analysis','compare','source-ed'])$(id).disabled=false;}
+      clearInterval(timer);submitter.textContent=originalLabel;
+      if(state.job===controller){state.job=null;$('cancel').hidden=true;$('credential').value='';for(const id of ['run','test-one','run-suggest','suggest','show-analysis','compare','source-ed'])$(id).disabled=false;}
   }
 }
 
