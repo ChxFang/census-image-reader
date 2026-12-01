@@ -187,7 +187,7 @@ select:not([multiple]) {
       <a id="open-page" class="main-action" target="_blank" rel="noopener">View this page at NARA</a></div>
       <div class="scan-tools">
         <div class="page-controls"><button type="button" id="prev">Previous</button><span class="status" id="counter" aria-live="polite"></span><button type="button" id="next">Next</button></div>
-        <span class="status" id="pan-help">Double-click to zoom. Drag to move.</span>
+        <span class="status" id="pan-help">Scroll to zoom. Drag to move.</span>
         <div class="zoom-controls"><button type="button" id="zoom-out" aria-label="Zoom out">-</button><button type="button" id="zoom-fit" aria-label="Fit whole page">Fit</button><button type="button" id="zoom-in" aria-label="Zoom in">+</button></div>
       </div>
       <div class="picture"><div class="image-well" id="well" tabindex="0" role="region" aria-label="Scan preview" aria-describedby="pan-help"><div id="stage" class="scan-stage"><img id="scan" alt="" draggable="false" decoding="async" referrerpolicy="no-referrer"></div><div class="message" id="image-state" role="status"></div></div></div>
@@ -310,21 +310,29 @@ well.addEventListener("dblclick", event => {
   if (event.button !== 0 || scanState || performance.now() - lastDragEnd <= 350) return;
   if (event.target === well || stage.contains(event.target)) applyZoom(zoom + 1, { x: event.clientX, y: event.clientY });
 });
-let lastWheelZoom = -Infinity;
+let wheelDistance = 0;
+let lastWheelTime = -Infinity;
 well.addEventListener("wheel", event => {
-  if (!(event.ctrlKey || event.metaKey) || scanState || !event.deltaY) return;
+  if (scanState) return;
   event.preventDefault();
+  if (drag || !event.deltaY) return;
   const now = performance.now();
-  if (now - lastWheelZoom < 120) return;
-  lastWheelZoom = now;
-  applyZoom(zoom - Math.sign(event.deltaY), { x: event.clientX, y: event.clientY });
+  if (now - lastWheelTime > 250 || Math.sign(event.deltaY) !== Math.sign(wheelDistance)) wheelDistance = 0;
+  lastWheelTime = now;
+  // Combine small trackpad deltas. A regular wheel notch moves one zoom level.
+  const step = 40;
+  wheelDistance += event.deltaMode === WheelEvent.DOM_DELTA_PIXEL ? event.deltaY : Math.sign(event.deltaY) * step;
+  if (Math.abs(wheelDistance) < step) return;
+  const nextZoom = zoom - Math.sign(wheelDistance);
+  wheelDistance = 0;
+  if (nextZoom >= 0 && nextZoom < zooms.length) applyZoom(nextZoom, { x: event.clientX, y: event.clientY });
 }, { passive: false });
 new ResizeObserver(() => layoutScan()).observe(well, { box: "border-box" });
 function updateStatus(){byId("image-state").textContent=scanState==="error"?("The preview could not load. Open the page at NARA using the button above."):scanState?"Loading this scan from NARA\u2026":"";}
 function drawScan(){
   const next=document.createElement("img");next.id="scan";next.decoding="async";next.referrerPolicy="no-referrer";
   next.alt=countyName(county)+", ED "+ed+", "+page+" / "+images.length;
-  endDrag(); well.classList.remove("can-pan"); lastDragEnd = -Infinity; lastWheelZoom = -Infinity;
+  endDrag(); well.classList.remove("can-pan"); lastDragEnd = -Infinity; wheelDistance = 0;
   scanState="loading";updateStatus();
   next.draggable=false;
   next.style.visibility="hidden";
