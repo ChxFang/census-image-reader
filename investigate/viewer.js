@@ -1,7 +1,8 @@
 import {getContext} from './catalog.js';
 import {getSources} from './sources.js?v=20261201-5';
 import {analyzeAddresses, suggestBoundary, getDefaultEndpoint, getCachedAnalysis, getLegacyAnalysis} from './analysis.js?v=20261201-4';
-import {renderGenericMap} from './geography.js?v=20261201-5';
+import {renderGenericMap} from './geography.js?v=20261227-1';
+import {setupPanels} from './panel-resize.js';
 import {streetKey} from './geography/nyc-addresses.js';
 import {districtColor} from './geography/evidence-areas.js';
 import {MODEL_OPTIONS, DEFAULT_MODEL} from './models.js';
@@ -57,7 +58,10 @@ function makeViewport(view,stage) {
     y=sh<=vh?(vh-sh)/2:clamp(y,vh-sh,0);
     stage.style.transform='translate('+x+'px,'+y+'px) scale('+(base*z)+')';
   };
-  function fit(){base=Math.min(view.clientWidth/w,view.clientHeight/h)||1;z=1;x=0;y=0;layout();}
+  function fit(){
+    lastW=view.clientWidth;lastH=view.clientHeight;
+    base=Math.min(lastW/w,lastH/h)||1;z=1;x=0;y=0;layout();
+  }
   function size(width,height){w=width||1;h=height||1;stage.style.width=w+'px';stage.style.height=h+'px';fit();}
   function zoom(factor,px=view.clientWidth/2,py=view.clientHeight/2){
     const next=clamp(z*factor,1,18),ratio=next/z;x=px-(px-x)*ratio;y=py-(py-y)*ratio;z=next;layout();
@@ -77,7 +81,15 @@ function makeViewport(view,stage) {
   view.addEventListener('pointerleave',()=>{if(pointer&&!pointer.moved)finish();});
   view.addEventListener('click',e=>{if(ignoreClick){e.preventDefault();e.stopImmediatePropagation();}},true);
   view.addEventListener('keydown',e=>{if(e.target!==view)return;if(e.key==='+'||e.key==='=')zoom(1.3);else if(e.key==='-')zoom(1/1.3);else if(e.key==='Home')fit();else if(e.key.startsWith('Arrow')){x+=({'ArrowLeft':80,'ArrowRight':-80}[e.key]||0);y+=({'ArrowUp':80,'ArrowDown':-80}[e.key]||0);layout();}else return;e.preventDefault();});
-  new ResizeObserver(()=>{const nw=view.clientWidth,nh=view.clientHeight;if(nw&&nh&&(lastW!==nw||lastH!==nh)){lastW=nw;lastH=nh;fit();}}).observe(view);
+  new ResizeObserver(()=>{
+    const nw=view.clientWidth,nh=view.clientHeight;
+    if(!nw||!nh||(lastW===nw&&lastH===nh))return;
+    if(z===1||!lastW||!lastH){fit();return;}
+    // Preserve the zoom and the point at the center of the old viewport.
+    const next=Math.min(nw/w,nh/h);
+    x=nw/2-(lastW/2-x)*next/base;y=nh/2-(lastH/2-y)*next/base;
+    base=next;lastW=nw;lastH=nh;layout();
+  }).observe(view);
   return {fit,size,zoom,focus};
 }
 const scan=makeViewport($('scan'),$('scan-canvas')), mapCam=makeViewport($('map-view'),$('map-canvas'));
@@ -702,4 +714,5 @@ $('analysis').addEventListener('submit',submitAI);
 $('boundary-form').addEventListener('submit',submitAI);
 $('cancel').addEventListener('click',()=>state.job?.abort());
 $('cancel-boundary').addEventListener('click',()=>{state.job?.abort();state.generic?.clearCandidates(true);});
+setupPanels(document.querySelector('.panels'));
 setupModels();start();

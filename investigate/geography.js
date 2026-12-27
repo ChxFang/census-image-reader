@@ -6,6 +6,7 @@ import {createAreaView,precisionLabel,recordLink} from "./geography/area-view.js
 import {preparedAddressIndex,verifiedSharedReference} from "./geography/partition-view.js";
 import {buildSuggestionEvidence} from "./suggestion-evidence.js";
 import {addAddressLots} from "./geography/address-lots.js";
+import {addMapSplitter} from "./panel-resize.js";
 
 const L = window.L;
 const asset = name => new URL("./geography/" + name, import.meta.url).href;
@@ -15,7 +16,7 @@ style.href = asset("leaflet.css");
 document.head.append(style);
 const localStyle = document.createElement("link");
 localStyle.rel = "stylesheet";
-localStyle.href = asset("locator.css");
+localStyle.href = asset("locator.css?v=20261227-1");
 document.head.append(localStyle);
 
 const states = new Map();
@@ -201,6 +202,7 @@ export function renderGenericMap(container,{contexts,addresses=[],onSelect,onLoc
   const notice = element("p","Finding the reference area…");
   const canvas = element("div");
   canvas.className = "geo-canvas";
+  canvas.id = "address-map";
   canvas.setAttribute("aria-label","Modern reference map");
   const form = element("form");
   form.className = "geo-form";
@@ -233,6 +235,7 @@ export function renderGenericMap(container,{contexts,addresses=[],onSelect,onLoc
   const areasPanel=element("div");areasPanel.className="geo-area-legend";areasPanel.hidden=true;
   const tileStatus=element("p");tileStatus.hidden=true;
   container.append(notice,canvas,tileStatus,areasPanel,views,form,info,detail,attribution);
+  addMapSplitter(canvas,life.signal);
   const map = L.map(canvas,{scrollWheelZoom:true,zoomControl:true,keyboard:true}).setView([38,-80],5);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{
     maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -254,7 +257,9 @@ export function renderGenericMap(container,{contexts,addresses=[],onSelect,onLoc
     pendingFit=null;map.fitBounds(bounds,{padding:[24,24],maxZoom,animate:false});
   }
   const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(()=>{
-    map.invalidateSize({pan:false});if(pendingFit)fit(pendingFit.bounds,pendingFit.maxZoom);
+    if(!canvas.clientWidth || !canvas.clientHeight)return;
+    map.invalidateSize({animate:false,debounceMoveend:true});
+    if(pendingFit)fit(pendingFit.bounds,pendingFit.maxZoom);
   });
   observer?.observe(canvas);
   let active = true, busy=false, countyId=null, state=context.state.toUpperCase(), client=null;

@@ -1,5 +1,5 @@
 .geo-locator .geo-canvas {
-  height: clamp(250px, 43vh, 520px);
+  height: clamp(180px, var(--map-height, clamp(250px, 43vh, 520px)), 1600px);
   width: 100%;
   isolation: isolate;
   border: 1px solid #d7d4da;

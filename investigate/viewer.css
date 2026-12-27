@@ -24,8 +24,18 @@ h2 {font:600 clamp(1.18rem,1.7vw,1.45rem)/1.24 "STIX Two Text",Georgia,serif}
 .intro p,.panel-head p {margin:.2rem 0 0;color:var(--muted);font-size:.94rem}
 .compare {display:flex;align-items:center;gap:.55rem;font-size:.95rem}
 .compare label,.table-tools label {font-weight:600}
-.panels {display:grid;grid-template-columns:minmax(0,1.03fr) minmax(0,1fr);gap:1rem;align-items:start}
+.panels {--grip:18px;display:grid;grid-template-columns:minmax(0,1fr);align-items:start}
 .panel {min-width:0;background:white;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.extraction {overflow:auto}
+.splitter {display:grid;place-items:center;height:var(--grip);cursor:row-resize;touch-action:none;user-select:none;color:#927ea1}
+.splitter::before {content:"";width:42px;height:3px;border-block:2px solid;border-radius:2px}
+.splitter:is(:hover,:focus-visible,.dragging) {background:#efe9f3;color:var(--purple)}
+.splitter:focus-visible {outline-offset:-3px}
+.column-splitter,#expand-records {display:none}
+.archives .splitter {border-top:1px solid var(--line)}
+#generic-map .splitter + p {margin-top:0}
+.panels:has(.splitter.dragging) {user-select:none;overflow-anchor:none}
+@media(pointer:coarse){.panels{--grip:26px}}
 .panel-head {padding:.72rem .9rem;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid var(--line);min-height:3.25rem}
 .panel-head select {font-size:.9rem}
 .tabs {display:flex;align-items:stretch;border-bottom:1px solid var(--line);padding:0 .6rem;gap:.12rem;overflow-x:auto}
@@ -116,12 +126,35 @@ summary {cursor:pointer;width:fit-content;color:var(--purple);font-weight:600}
 .sources {margin-top:.5rem}
 .sources ul {padding-left:1.25rem}
 #fatal {padding:1rem;background:#fff4d1;color:var(--ink);border-left:3px solid var(--gold)}
-@media(max-width:900px){main{width:calc(100% - 1.5rem)}.mast{padding-inline:.75rem}.panels{gap:.65rem}.panel-head{padding:.52rem .62rem}.tools{padding-inline:.42rem}.tabs{padding:0 .2rem}.tabs button{padding:.55rem .3rem;font-size:.85rem}}
+@media(max-width:900px){main{width:calc(100% - 1.5rem)}.mast{padding-inline:.75rem}.panel-head{padding:.52rem .62rem}.tools{padding-inline:.42rem}.tabs{padding:0 .2rem}.tabs button{padding:.55rem .3rem;font-size:.85rem}}
 @media(min-width:921px){
-  .panels {grid-template-areas:"archives extraction" "archives map"}
-  .archives {grid-area:archives;position:sticky;top:.65rem}
+  .panels {
+    --min-pane:320px;
+    --default-share:0.5074;
+    --share:var(--default-share);
+    --available:calc(100% - var(--grip));
+    grid-template-columns:clamp(var(--min-pane),var(--available) * var(--share),var(--available) - var(--min-pane)) var(--grip) minmax(0,1fr);
+    grid-template-areas:"archives divider extraction" "archives divider rows" "archives divider map";
+    grid-template-rows:auto var(--grip) 1fr;
+  }
+  .archives {grid-area:archives;position:sticky;top:min(.65rem,100svh - var(--records-height,0px) - .65rem)}
   .extraction {grid-area:extraction}
+  .extraction + .splitter {grid-area:rows}
   .map-panel {grid-area:map}
+  .column-splitter {display:block;grid-area:divider;align-self:stretch;height:auto;cursor:col-resize}
+  .column-splitter::before {display:block;position:sticky;top:45vh;margin:min(35vh,300px) auto 0;width:3px;height:42px;border:0;border-inline:2px solid}
+  /* Give wider scans room to grow until the reader reaches the viewport height. */
+  .scan-well {
+    --extra:max(0px,(var(--share) - var(--default-share)) * 100vh);
+    height:clamp(305px,min(clamp(305px,54vh,700px) + var(--extra),100svh - 13rem),1600px);
+  }
+  #expand-records {display:inline-flex;align-items:center;gap:.42rem;min-height:1.8rem;font-size:.85rem;padding:.25rem .55rem}
+  #expand-records svg {width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  #expand-records[aria-expanded=false] .restore-icon,#expand-records[aria-expanded=true] .expand-icon {display:none}
+  .panels.expanded {grid-template:"archives" auto / minmax(0,1fr)}
+  .panels.expanded > :not(.archives) {display:none}
+  .panels.expanded .archives {position:static}
+  .panels.expanded .scan-well {height:clamp(305px,100svh - 13rem,1600px)}
 }
-@media(max-width:920px){.panels{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:920px){.map-panel{margin-top:.75rem}}
 @media(max-width:740px){.viewport{height:clamp(300px,54svh,550px)}.intro{gap:.55rem}.compare{width:100%}.compare select{max-width:15rem}.table-tools input{max-width:100%}th,td{padding:.4rem .55rem}.mast>a:last-child{font-size:.84rem}.access-controls{gap:.5rem}.access-controls>.field-label{flex:1 1 100%;max-width:none}.key-options{min-height:1.65rem}}

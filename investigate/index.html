@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>Investigate a boundary · Census Records</title>
-  <link rel="stylesheet" href="viewer.css?v=20261201-5">
+  <link rel="stylesheet" href="viewer.css?v=20261227-1">
 </head>
 <body>
 <header class="mast"><a class="brand" href="../"><i aria-hidden="true"></i>Census Records</a><a id="reader" href="../">Back to census reader</a></header>
@@ -34,7 +34,7 @@
     </fieldset>
 
     <div class="panels">
-      <section class="panel extraction" aria-labelledby="addresses-heading">
+      <section id="schedule-addresses" class="panel extraction" aria-labelledby="addresses-heading">
         <header class="panel-head"><h2 id="addresses-heading"><span class="step-number">Step 1</span> Schedule addresses</h2><a class="jump-link" href="#address-list">View address list</a></header>
         <form id="analysis" class="workflow-form" novalidate>
           <div class="workflow-controls">
@@ -48,8 +48,20 @@
         </form>
         <div id="test-result" class="test-result" hidden></div>
       </section>
-      <section class="panel archives" aria-labelledby="archive-heading">
-        <header class="panel-head"><h2 id="archive-heading">Original records</h2><select id="source-ed" aria-label="District shown in original records" hidden></select></header>
+      <section id="records" class="panel archives" aria-labelledby="archive-heading">
+        <header class="panel-head">
+          <h2 id="archive-heading">Original records</h2>
+          <div class="controls">
+            <select id="source-ed" aria-label="District shown in original records" hidden></select>
+            <button id="expand-records" class="secondary" type="button" aria-controls="records" aria-expanded="false">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path class="expand-icon" d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/>
+                <path class="restore-icon" d="M3 3h14v14H3zM10 3v14m0-7h7"/>
+              </svg>
+              <span>Expand</span>
+            </button>
+          </div>
+        </header>
         <div class="tabs" aria-label="Record type"><button type="button" data-tab="description" aria-pressed="true">ED description</button><button type="button" data-tab="schedule" aria-pressed="false">Population schedule</button><button type="button" data-tab="map" aria-pressed="false">Historical ED map</button></div>
         <div class="tools scan-tools">
           <div id="page-controls" class="controls" hidden><button type="button" id="prev-page" aria-label="Previous image">‹</button><select id="page" aria-label="Schedule image"></select><button type="button" id="next-page" aria-label="Next image">›</button></div>
@@ -100,6 +112,6 @@
     <details class="sources"><summary>Map and archival sources</summary><ul id="sources"></ul></details>
   </div>
 </main>
-<script type="module" src="viewer.js?v=20261201-5"></script>
+<script type="module" src="viewer.js?v=20261227-1"></script>
 </body>
 </html>

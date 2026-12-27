@@ -10,6 +10,8 @@ Browse original 1950 population schedules from 19 states and 1940 population sch
 
 Select **Investigate a boundary** beside the schedule selectors. **Original records** displays the ED description microfilm, population schedules and historical map.
 
+On wide screens, drag the vertical divider to give **Original records** more room, or select **Expand** to view it alone. **Restore layout** brings back the other panels. Drag the horizontal handles below the scan, **Schedule addresses** or the map to adjust their heights. Double-click a handle to reset it. You can also focus a handle with Tab, resize with the arrow keys and reset with Home.
+
 1. In **Schedule addresses**, choose an OpenAI model and read one page or all pages. Each extracted street and house number links to its census page and line. When the writing can be located on the scan, selecting the address highlights it. Saved readings are tracked by model.
 2. In **Address map**, select an address to open its source page. For two EDs that divide one verified block, the map can show a candidate split based on cited house numbers, modern tax lots and building footprints. The two polygons cover the parent block and use the same interior boundary. Where the evidence only locates addresses, the map identifies those locations for review.
 3. Select **Save polygons** below the map to download the displayed candidates, source references and review notes as a GeoJSON file. The filename includes the state, county, ED identifiers and census year.
