@@ -102,6 +102,11 @@ select:not([multiple]) {
 .main-action:hover { background: #34114f; border-color: #34114f; }
 .scan-tools { background: #f4f0f6; border-bottom: 1px solid var(--line); padding: .48rem clamp(.7rem, 1.3vw, 1.2rem); }
 .page-controls, .zoom-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .32rem; }
+#missing-ed { min-height: 34px; padding: .36rem .8rem; font-size: .9rem; }
+@media (max-width: 420px) {
+  #missing-ed { font-size: .79rem; padding-inline: .42rem; }
+  .masthead { gap: .4rem; }
+}
 #zoom-fit { background: #fff5da; border-color: #c7a858; }
 .status { color: var(--quiet); font-size: .9rem; font-variant-numeric: tabular-nums; }
 .picture { position: relative; }
@@ -176,7 +181,7 @@ select:not([multiple]) {
 <body>
 <header class="masthead">
   <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>Census Records</span></div>
-  
+  <a class="main-action" id="missing-ed" href="./missing-ed/">Missing ED Inspector</a>
 </header>
 <main class="wrap">
   <div class="hero"><h1 id="reader-title">New York 1940 Census Reader</h1><p>Browse original census schedules from the U.S. National Archives by state and enumeration district. Choose 1950 for the full state list or 1940 for New York.</p></div>
@@ -638,7 +643,10 @@ byId("copy").onclick=async()=>{
   }
 };
 const fileURL=new URL(location.href);fileURL.hash="";fileURL.search="";
-if(location.protocol==="file:")byId("portable").href=fileURL.href;
+if(location.protocol==="file:"){
+  byId("portable").href=fileURL.href;
+  byId("missing-ed").href="https://chxfang.github.io/census-image-reader/missing-ed/";
+}
 window.addEventListener("hashchange",readLocation);
 readLocation();
 const stateDownloads=Promise.all(Object.keys(stateNames).map(loadState));

@@ -57,6 +57,7 @@ const server = createServer(async (incoming, outgoing) => {
       return reply(outgoing, 400, 'Invalid path.');
     }
     const publicFile = route === '/' || route === '/index.html' ||
+      route === '/missing-ed/' || route === '/missing-ed/index.html' ||
       route.startsWith('/investigate/') || /^\/data\/1950\/[a-z]{2}\.json$/.test(route);
     if (publicFile) {
       if (!['GET', 'HEAD'].includes(incoming.method)) return reply(outgoing, 405, 'Use GET or HEAD.');

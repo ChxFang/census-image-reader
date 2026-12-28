@@ -1,0 +1,1073 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
+<title>Missing ED Inspector · Census Records</title>
+<style>
+:root { --ink: #282333; --violet: #492069; --quiet: #736e79; --edge: #e1dde5; --warm: #f6f5f2; --gold: #e5a91b; --tint: #f5f0f9; --green: #106953; --ui: "Segoe UI",sans-serif; --mono: Consolas,monospace; color-scheme: light; }
+* { box-sizing: border-box; }
+[hidden] { display: none!important; }
+body,h1,h2,h3,p { margin: 0; }
+body { font: 14px/1.5 var(--ui); height: 100vh; height: 100dvh; background: var(--warm); color: var(--ink); display: flex; flex-direction: column; overscroll-behavior: none; }
+button,input,select,textarea { font: inherit; color: inherit; }
+button,select { background: white; color: var(--violet); border: 1px solid #d7cfdd; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 7px; min-height: 35px; padding: 5px 12px; font-size: 13px; cursor: pointer; font-weight: 600; white-space: nowrap; transition: background-color .15s; }
+button:hover:not(:disabled),select:hover { background: var(--tint); }
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,#stage:focus-visible { outline: 3px solid #986cb5; outline-offset: 1px; }
+button:disabled { opacity: .36; cursor: default; }
+.primary { background: var(--violet); color: white; border-color: var(--violet); }
+.primary:hover:not(:disabled) { background: #632e89; }
+.icon { padding: 0; width: 33px; min-height: 33px; flex: none; }
+i,svg { display: inline-flex; align-items: center; justify-content: center; flex: none; }
+svg { width: 17px; height: 17px; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; fill: none; }
+header,.line { display: flex; align-items: center; gap: 10px; }
+.grow { flex: 1; }
+.muted { color: var(--quiet); font-size: 12px; }
+.book { width: 23px; height: 26px; border: 2px solid currentColor; border-radius: 3px; background: linear-gradient(90deg,transparent 27%,currentColor 27%,currentColor 36%,transparent 36%),repeating-linear-gradient(0deg,transparent 0,transparent 4px,currentColor 4px,currentColor 5.5px),#fceab4; }
+header { height: 64px; flex: none; background: white; border-bottom: 3px solid var(--gold); padding: 0 24px; gap: 12px; }
+.brand { font: 700 22px/1 Georgia,serif; color: var(--violet); letter-spacing: -.5px; display: flex; align-items: center; gap: 10px; }
+.sub { color: #5a4d65; font-size: 15px; padding-left: 16px; border-left: 1px solid var(--edge); font-weight: 550; margin-left: 5px; }
+main { width: 100%; max-width: 1990px; margin: 0 auto; padding: 18px 22px 20px; min-height: 0; flex: 1; display: grid; grid-template-columns: clamp(322px,25vw,390px) minmax(0,1fr); gap: 18px; }
+aside,#right { border-radius: 13px; border: 1px solid var(--edge); background: white; min-height: 0; min-width: 0; box-shadow: 0 3px 10px #271c3104; overflow: hidden; }
+aside,#viewer,#archive { display: flex; flex-direction: column; }
+#viewer { height: 100%; }
+.top { padding: 17px 17px 0; }
+.top h1 { font: 700 23px/1.3 Georgia,serif; letter-spacing: -.35px; }
+.top #year { border-radius: 5px; background: #f2eff5; padding: 3px 7px; font-size: 12px; color: var(--violet); white-space: nowrap; }
+.progress { margin-top: 11px; font-size: 12px; color: var(--quiet); }
+.progress strong,#percent { font-size: 13px; font-weight: 600; color: var(--violet); font-variant-numeric: tabular-nums; }
+progress { width: 100%; height: 6px; display: block; appearance: none; border: 0; border-radius: 10px; overflow: hidden; margin: 7px auto 15px; background: #ebe7ef; }
+progress::-webkit-progress-bar { background: #ebe7ef; }
+progress::-webkit-progress-value { background: #724396; border-radius: 8px; }
+progress::-moz-progress-bar { background: #724396; }
+.query { display: flex; border: 1px solid #d9d4de; border-radius: 8px; background: #fdfcfd; gap: 8px; align-items: center; color: var(--quiet); padding: 0 11px; }
+.query:focus-within { border-color: #906aa8; }
+.query input { width: 100%; min-width: 0; border: none; outline: 0; height: 36px; color: var(--ink); background: none; font-size: 13px; padding: 0; }
+#modes { display: flex; justify-content: space-between; height: 49px; }
+#modes button,#tabs button { padding: 3px 1px 0; border: 0; border-bottom: 3px solid transparent; min-height: 0; border-radius: 0; color: #625d6c; gap: 5px; font-size: 13px; font-weight: 550; }
+#modes button span { font-size: 11px; background: #f0eef2; border-radius: 6px; padding: 1px 5px; min-width: 18px; font-variant-numeric: tabular-nums; }
+#modes button[aria-pressed=true],#tabs button[aria-pressed=true] { color: var(--violet); border-color: var(--violet); font-weight: 700; }
+#modes button[aria-pressed=true] span { color: #603088; background: #ece0f8; }
+.scope,.foot { padding: 9px 17px; background: #faf9fb; color: #696172; font-size: 12px; border-block: 1px solid var(--edge); flex: none; }
+.scope label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+input[type=checkbox] { cursor: pointer; width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--violet); }
+.scope input { width: 14px; height: 14px; }
+#list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; flex: 1; scrollbar-width: thin; scrollbar-color: #c9c1cf transparent; }
+.entry { display: flex; align-items: stretch; border-bottom: 1px solid #eeeaf0; min-height: 64px; }
+.entry:hover { background: #faf9fc; }
+.entry.active { background: var(--tint); box-shadow: inset 4px 0 var(--violet); }
+.entry>label { padding: 0 12px 0 18px; display: grid; place-items: center; cursor: pointer; }
+.entry>button { flex: 1; min-width: 0; display: block; text-align: left; padding: 9px 15px 9px 0; background: none!important; border: 0; color: var(--ink); font-weight: 400; outline-offset: -3px; }
+.entry .line { gap: 6px; }
+.entry b { font: 700 16px/1.35 var(--mono); letter-spacing: -.3px; }
+.entry svg { height: 13px; width: 13px; color: var(--violet); }
+.name { display: block; color: #66606a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; margin-top: 3px; }
+.entry.active b { color: var(--violet); }
+.entry.finished b { text-decoration: line-through; color: #877f8f; }
+.entry.finished .name { color: #928b98; }
+.badge { font-size: 11.5px; display: flex; align-items: center; gap: 5px; color: #94611c; }
+.badge:before { content: ""; width: 6px; height: 6px; background: #d3932b; border-radius: 50%; }
+.badge.linked { color: #387565; }
+.linked:before { background: #4c9f83; }
+.foot { background: white; border-bottom: 0; font-size: 11.5px; gap: 6px; padding: 10px 15px; }
+.foot svg { width: 14px; }
+#about,#more { background: none; padding: 0; border: none; min-height: 0; font-size: 12px; }
+#about:hover,#more:hover { text-decoration: underline; }
+#notfound { text-align: center; flex: 1; padding: 20px; color: var(--quiet); }
+#notfound p { margin-bottom: 12px; }
+aside:has(#notfound:not([hidden])) #list { flex: none; }
+.empty { height: 100%; display: grid; place-items: center; color: var(--quiet); }
+.meta { padding: 16px 21px 12px; flex: none; }
+.record { gap: 8px; }
+.record h2 { font: 700 28px/1.2 var(--mono); letter-spacing: -1px; color: var(--violet); }
+#copy { border: 0; }
+#ordinal { min-width: 50px; font-size: 13px; text-align: center; font-variant-numeric: tabular-nums; color: var(--quiet); }
+#done { margin-left: 6px; min-width: 126px; }
+#done.checked { background: #e4f4ed; color: var(--green); border-color: #add9c8; }
+#back { display: none; }
+#guide { margin-top: 12px; color: #644519; background: #fff6df; border: 1px solid #f5e2b7; padding: 10px 13px; border-radius: 8px; font-size: 13px; line-height: 1.55; gap: 13px; }
+#guide b { font-size: 13px; white-space: nowrap; }
+#guide b:after { content: ""; display: inline-block; vertical-align: middle; margin-left: 13px; border-right: 1px solid #e4cc9b; height: 15px; }
+#guide.found { background: #edf8f2; color: #225949; border-color: #d1e9de; padding-block: 8px; }
+#guide.found b:after { border-color: #a9cfc1; }
+#hint { flex: 1; }
+#copyParent { background: white; color: #1c604c; border-color: #c6ded2; font-size: 12px; min-height: 30px; }
+.description { margin-top: 12px; color: #493f51; font-size: 13px; }
+#qualifier { color: #92530e; font-weight: 550; font-size: 12px; }
+#desc { font-family: Georgia,"Microsoft YaHei",serif; color: #28222b; font-size: 16px; line-height: 1.45; margin-top: 4px; white-space: pre-line; max-height: 4.35em; overflow: auto; scrollbar-width: thin; }
+#desc.long { max-height: min(29vh,280px); }
+#archive { border-top: 1px solid var(--edge); flex: 1; min-height: 0; }
+#archive.large { position: fixed; inset: 0; background: white; z-index: 10; border: 0; }
+.archiveTools { padding: 0 18px; height: 49px; gap: 9px; flex: none; }
+#tabs { height: 100%; gap: 20px; }
+#tabs button { height: 100%; }
+.archiveTools select { font-size: 12px; min-height: 30px; padding: 3px 6px; max-width: 148px; }
+.archiveTools .icon { width: 30px; min-height: 30px; }
+.zoomnav { gap: 0; }
+.zoomnav button { border-radius: 0; }
+.zoomnav button+button { border-left: 0; }
+.zoomnav button:first-child { border-radius: 7px 0 0 7px; }
+.zoomnav button:last-child { border-radius: 0 7px 7px 0; }
+#ringBtn[aria-pressed=true] { color: #ab3033; background: #fff2f1; border-color: #e9b6bc; }
+#stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #eae7e3; background-image: radial-gradient(#d9d6d1 .8px,transparent .85px); background-size: 9px 9px; touch-action: none; cursor: grab; border-block: 1px solid var(--edge); user-select: none; outline-offset: -2px; }
+#stage:active { cursor: grabbing; }
+#paper { position: absolute; transform-origin: top left; box-shadow: 0 2px 12px #3a2b3140; pointer-events: none; top: 0; left: 0; }
+#scan { width: 100%; height: 100%; display: block; pointer-events: none; }
+#ring { position: absolute; width: 18%; aspect-ratio: 1; top: 50%; left: 50%; transform: translate(-50%,-50%); border: 3px solid #bf1835; box-shadow: 0 0 0 1px #fff9,inset 0 0 0 1px #fff9; border-radius: 50%; background: #fb284004; }
+#ring.area { width: 43%; aspect-ratio: 1.37; border-style: dashed; border-color: #b31538; background: transparent; box-shadow: none; filter: drop-shadow(0px 1px 1px #fff); }
+.caption { padding: 7px 20px; color: var(--quiet); font-size: 12px; min-height: 33px; border-bottom: 1px solid var(--edge); line-height: 1.3; }
+#legend { text-align: right; }
+#source { overflow-wrap: anywhere; }
+.notes { display: flex; align-items: center; gap: 12px; padding: 12px 20px; }
+.notes label { display: flex; align-items: center; gap: 6px; color: #554961; font-weight: 600; font-size: 13px; }
+.notes textarea { flex: 1; resize: vertical; min-height: 36px; max-height: 15vh; font-size: 13px; padding: 7px 11px; border: 1px solid #dcd6e1; background: #fdfcfd; border-radius: 7px; }
+dialog { border: 1px solid #e1dde4; border-radius: 14px; max-width: min(560px,92%); color: var(--ink); padding: 24px; line-height: 1.7; }
+dialog p { margin-top: 12px; }
+dialog::backdrop { background: #271c3165; }
+#toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 24px; background: #362545; color: white; border-radius: 9px; padding: 11px 18px; z-index: 30; max-width: 90%; box-shadow: 0 5px 19px #38294632; }
+#undo { min-height: 0; border: 0; background: none; color: #ffe5a0; text-decoration: underline; padding: 0 0 0 16px; }
+@media(max-width:1100px) {
+  main { padding: 10px; gap: 10px; grid-template-columns: 305px minmax(0,1fr); }
+  .meta { padding: 13px 14px 9px; }
+  .archiveTools { padding: 0 12px; gap: 6px; }
+  #tabs { gap: 12px; }
+  .top { padding: 14px 13px 0; }
+  #modes button { font-size: 12px; }
+  .scope { padding: 9px 13px; }
+  .entry>label { padding-inline: 13px 10px; }
+  .caption { padding-inline: 13px; }
+  .notes { padding: 10px 13px; }
+  #guide { padding: 8px 10px; }
+  .archiveTools select { max-width: 110px; }
+}
+@media(max-height:730px) {
+  header { height: 53px; }
+  main { padding-block: 10px; }
+  .meta { padding-block: 10px; }
+  #desc { max-height: 2.9em; font-size: 15px; }
+  .description { margin-top: 9px; }
+  #guide { margin-top: 8px; padding-block: 7px; }
+  .notes { padding-block: 8px; }
+  .archiveTools { height: 43px; }
+  .caption { font-size: 11.5px; }
+}
+@media(max-width:890px) {
+  main { display: flex; padding: 10px; }
+  aside,#right { width: 100%; }
+  body:not(.open) #right,body.open aside { display: none; }
+  #back { display: inline-flex; }
+  .entry>label { padding-inline: 18px 14px; }
+  #modes { justify-content: flex-start; gap: 25px; }
+  header { padding-inline: 14px; }
+  .sub { display: none; }
+  .foot { font-size: 12px; }
+  .top { padding-inline: 17px; }
+  .top h1 { font-size: 22px; }
+}
+@media(max-width:620px) {
+  .muted { display: none; }
+  .brand { font-size: 17px; gap: 6px; }
+  .book { width: 18px; height: 21px; }
+  header { height: 55px; padding: 0 10px; gap: 6px; }
+  header button { font-size: 12px; padding: 4px 8px; min-height: 33px; }
+  header i { display: none; }
+  .meta { padding: 10px 11px; }
+  .record { gap: 4px; }
+  .record h2 { font-size: 21px; margin-left: 3px; }
+  #ordinal,#done i { display: none; }
+  #done { padding: 4px 7px; min-width: 0; font-size: 12px; margin-left: 0; }
+  .icon { width: 29px; min-height: 30px; }
+  #guide { gap: 7px; font-size: 12px; display: block; padding: 8px 9px; margin-top: 8px; }
+  #hint { display: inline; }
+  #guide b { font-size: 12px; }
+  #guide b:after { margin: 0 7px; }
+  #guide.found { display: flex; flex-wrap: wrap; }
+  #guide.found #hint { display: none; }
+  #guide.found b:after { display: none; }
+  #copyParent { margin-left: auto; }
+  #desc { font-size: 14px; max-height: 4.35em; }
+  .description { margin-top: 9px; font-size: 12px; }
+  #qualifier { font-size: 11px; line-height: 1.2; }
+  .archiveTools { height: auto; min-height: 42px; flex-wrap: wrap; padding: 4px 10px 6px; gap: 6px; }
+  #tabs { height: 35px; width: 100%; gap: 18px; }
+  #tabs button { font-size: 12px; }
+  .archiveTools select { max-width: 112px; margin-right: auto; }
+  .archiveTools .grow { display: none; }
+  .archiveTools .icon { width: 29px; min-height: 29px; }
+  .caption { padding: 6px 9px; font-size: 10px; }
+  .notes { padding: 8px 10px; }
+  .notes label i { display: none; }
+  .notes textarea { min-width: 0; }
+  #toast { font-size: 12px; width: max-content; }
+}
+@media(max-height:605px) {
+  #viewer { overflow-y: auto; }
+  #archive { min-height: 300px; }
+  #archive.large { min-height: 0; }
+  #modes { height: 38px; }
+  .progress { margin-top: 5px; }
+  progress { margin-bottom: 9px; }
+  .top { padding-top: 7px; }
+  .scope { padding-block: 5px; }
+  .foot { padding-block: 4px; }
+}
+@media(max-width:370px) {
+  .book,#copy { display: none; }
+  #modes { gap: 12px; }
+  main { padding: 5px; }
+}
+
+/* Local project chooser */
+#home { font-size: 14px; color: var(--violet); text-underline-offset: 3px; white-space: nowrap; }
+#home:hover { text-decoration-thickness: 2px; }
+#status { text-align: right; }
+#welcome { width: min(690px, 91vw); margin: auto; padding: 50px 0 75px; }
+.intro { text-align: center; margin: 0 auto 28px; }
+.eyebrow { font: 650 11px/1.2 var(--ui); color: #765193; text-transform: uppercase; letter-spacing: .19em; }
+.intro h1 { margin: 9px 0 12px; color: var(--violet); font: 500 clamp(32px,4vw,46px)/1.15 Georgia, serif; letter-spacing: -.04em; }
+.intro p { max-width: 548px; margin: auto; color: #625b68; font-size: 17px; line-height: 1.5; }
+#drop { background: white; border: 1.5px dashed #ac9ab9; border-radius: 15px; padding: 38px 22px; text-align: center; }
+#drop.drag { border-color: var(--violet); background: #f9f3ff; }
+#drop h2 { font-size: 21px; font-weight: 650; letter-spacing: -.02em; margin-bottom: 6px; }
+#drop p { font-size: 15px; color: #645e6b; }
+.file-icon { display: grid; place-items: center; margin: 0 auto 17px; color: var(--violet); width: 62px; height: 62px; border-radius: 50%; background: #f4edf9; }
+.file-icon svg { width: 30px; height: 30px; stroke-width: 1.5; }
+#choose { margin-top: 22px; padding: 10px 23px; min-height: 45px; font-size: 16px; gap: 10px; }
+#choose svg { width: 19px; height: 19px; }
+#drop #feedback:not(:empty) { margin-top: 16px; color: #8a4215; }
+.privacy { display: flex; gap: 12px; margin: 24px auto 0; max-width: 582px; color: var(--quiet); font-size: 14px; }
+.privacy>i { align-self: flex-start; margin-top: 2px; color: var(--green); }
+.privacy strong { color: var(--ink); }
+.privacy p { margin-top: 3px; }
+#offline { padding: 0; border: 0; text-align: left; background: none; margin-top: 7px; min-height: 28px; white-space: normal; }
+#offline:hover { text-decoration: underline; text-underline-offset: 3px; }
+#noImage { padding: 20px; text-align: center; }
+#clearProgress { margin-top: 17px; white-space: normal; }
+#county { overflow-wrap: anywhere; }
+#hint, #desc { overflow-wrap: anywhere; }
+#guide b { flex: none; }
+#ringBtn[aria-pressed="true"] { color: #a22e3b; }
+#stage { min-height: 135px; }
+#viewer { overflow-y: auto; }
+#archive { min-height: 235px; }
+.caption { flex-shrink: 0; }
+#tabs button { font-size: 13px; }
+.archiveTools { flex-wrap: wrap; height: auto; min-height: 48px; padding-block: 5px; gap: 5px; }
+#tabs { min-height: 36px; gap: 14px; }
+#tabs button { height: 36px; }
+#toast { bottom: 70px; }
+#home:not([hidden]) + input + #import:not([hidden]) { margin-left: 3px; }
+@media(max-width: 1150px) {
+  .archiveTools select { max-width: 100px; }
+  #tabs { gap: 10px; }
+  #tabs button { font-size: 12px; }
+  .sub { display: none; }
+}
+@media(max-width: 920px) {
+  #status { display: none; }
+  #guide { align-items: flex-start; }
+  #guide.found { align-items: center; }
+  .archiveTools select { max-width: 96px; }
+}
+@media(max-width: 700px) {
+  header { gap: 7px; padding-inline: 10px; min-height: 53px; height: auto; flex-wrap: wrap; padding-block: 8px; }
+  header button { font-size: 12px; padding: 4px 7px; }
+  #home { font-size: 12px; }
+  .brand { font-size: 17px; }
+  #welcome { padding-block: 35px; }
+  .intro p { font-size: 15px; }
+  #drop { padding: 24px 12px; }
+  #drop h2 { font-size: 19px; }
+  #drop p { font-size: 14px; }
+  .privacy { font-size: 13px; }
+  #tabs { gap: 15px; }
+  .caption { flex-wrap: wrap; gap: 4px; }
+  .scope, .foot { font-size: 11px; }
+  #modes { gap: 0; justify-content: space-between; }
+  .description .line { gap: 6px; }
+  .description b { flex-shrink: 0; }
+}
+@media(max-width: 540px) {
+  body:has(#workspace:not([hidden])) header .brand { display: none; }
+  body:has(#workspace:not([hidden])) #home { margin-right: auto; }
+  body:has(#workspace:not([hidden])) .brand+.sub+.grow { display: none; }
+  .record { flex-wrap: wrap; }
+  .record h2 { font-size: 18px; }
+  #kind { font-size: 12px; }
+  #tabs { gap: 10px; }
+  #archive { min-height: 300px; }
+  .archiveTools select { max-width: 88px; }
+  #guide { font-size: 13px; }
+  #done { min-width: 75px; }
+}
+@media(max-width: 365px) {
+  .record { gap: 2px; }
+  .record h2 { font-size: 16px; }
+  #home { font-size: 11px; }
+  #tabs { gap: 7px; }
+  #tabs button { font-size: 11.5px; }
+  #modes button { font-size: 11.5px; }
+}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="book" aria-hidden="true"></span>Census Records</div>
+  <span class="sub">Missing ED Inspector</span>
+  <span class="grow"></span>
+  <small id="status" class="muted" role="status"></small>
+  <a href="../" id="home" hidden>Back to reader</a>
+  <input type="file" id="file" accept=".html,.json" hidden>
+  <button id="import" hidden><i data-icon="import"></i>Import project</button>
+  <button id="save" class="primary" hidden><i data-icon="save"></i>Save copy</button>
+</header>
+
+<section id="welcome" aria-labelledby="welcome-title">
+  <div class="intro">
+    <div class="eyebrow">Census Records</div>
+    <h1 id="welcome-title">Missing ED Inspector</h1>
+    <p>Review missing enumeration districts alongside their parent numbers, original descriptions and historical maps.</p>
+  </div>
+  <div id="drop">
+    <div class="file-icon"><i data-icon="file"></i></div>
+    <h2>Drop a project file here</h2>
+    <p>Choose a prepared HTML or JSON project from your computer.</p>
+    <button id="choose" class="primary"><i data-icon="import"></i>Import project</button>
+    <p id="feedback" role="status"></p>
+  </div>
+  <div class="privacy">
+    <i data-icon="lock"></i>
+    <div>
+      <strong>Your project stays on this device.</strong>
+      <p>The inspector reads the file in your browser. It makes no uploads or API requests. You can disconnect before choosing a file.</p>
+      <button id="offline"><i data-icon="save"></i>Download the empty inspector for offline use</button>
+    </div>
+  </div>
+</section>
+
+<main id="workspace" hidden>
+  <aside id="left" aria-label="Missing districts">
+    <div class="top">
+      <div class="line"><h1 id="county"></h1><div class="grow"></div><b id="year"></b></div>
+      <div class="line progress"><span>Completed <strong id="completed"></strong></span><div class="grow"></div><span id="percent"></span></div>
+      <progress id="progress" value="0" max="1" aria-label="Overall progress"></progress>
+      <label class="query"><i data-icon="search"></i><input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="Search ED, place or notes" aria-label="Search ED, place or notes"></label>
+      <nav id="modes" aria-label="Filter by parent ED">
+        <button data-mode="all">All <span id="all"></span></button>
+        <button data-mode="has">Has parent <span id="has"></span></button>
+        <button data-mode="none">No parent <span id="none"></span></button>
+      </nav>
+    </div>
+    <div class="scope line"><label><input type="checkbox" id="pending">Unfinished only</label><div class="grow"></div><span id="shown"></span></div>
+    <div id="list"></div>
+    <div id="notfound" hidden><p>No districts match these filters.</p><button id="reset">Show all</button></div>
+    <div class="foot line"><i data-icon="lock"></i><span id="local">On this device only</span><div class="grow"></div><button id="about">Project details</button></div>
+  </aside>
+  <section id="right" aria-label="District details">
+    <div class="empty" id="empty">Select a district to see the records.</div>
+    <div id="viewer" hidden>
+      <div class="meta">
+        <div class="line record">
+          <button class="icon" id="back" aria-label="Back to list"><i data-icon="left"></i></button>
+          <h2 id="ed"></h2>
+          <button id="copy" title="Copy ED" aria-label="Copy ED" class="icon"><i data-icon="copy"></i></button>
+          <span class="grow"></span>
+          <button class="icon" id="prev" title="Previous district" aria-label="Previous district"><i data-icon="left"></i></button>
+          <span id="ordinal"></span>
+          <button class="icon" id="next" title="Next district" aria-label="Next district"><i data-icon="right"></i></button>
+          <button id="done" class="primary"><i data-icon="check"></i><span id="doneText"></span></button>
+        </div>
+        <div id="guide" class="line">
+          <b id="kind"></b><span id="hint"></span>
+          <button id="copyParent"><i data-icon="copy"></i>Copy parent ED</button>
+        </div>
+        <div class="description">
+          <div class="line"><b>ED description</b><span id="qualifier"></span><div class="grow"></div><button id="more">Expand</button></div>
+          <p id="desc"></p>
+        </div>
+      </div>
+      <div id="archive">
+        <div class="archiveTools line">
+          <div id="tabs" class="line">
+            <button data-tab="clip">Location</button>
+            <button data-tab="map">Full map</button>
+            <button data-tab="doc">Original description</button>
+          </div>
+          <span class="grow"></span>
+          <select id="pages" aria-label="Choose an archival image"></select>
+          <button class="icon" id="ringBtn" title="Toggle location circle" aria-label="Toggle location circle"><i data-icon="target"></i></button>
+          <div class="line zoomnav">
+            <button class="icon" id="out" title="Zoom out" aria-label="Zoom out"><i data-icon="minus"></i></button>
+            <button class="icon" id="fit" title="Fit image" aria-label="Fit image"><i data-icon="fit"></i></button>
+            <button class="icon" id="in" title="Zoom in" aria-label="Zoom in"><i data-icon="plus"></i></button>
+          </div>
+          <button class="icon" id="expand" aria-label="Toggle large image" title="Toggle large image"><i data-icon="expand"></i></button>
+        </div>
+        <div id="stage" tabindex="0" aria-label="Archival image. Scroll to zoom, drag to pan, double-click to fit.">
+          <div id="paper"><img id="scan" alt="" draggable="false"><span id="ring" hidden></span></div>
+          <p id="noImage" hidden>No image included.</p>
+        </div>
+        <div class="caption line"><span id="source"></span><span class="grow"></span><span id="legend"></span></div>
+      </div>
+      <div class="notes"><label for="note"><i data-icon="note"></i>Notes</label><textarea rows="1" id="note" spellcheck="false" autocomplete="off" placeholder="Record edits or questions for review"></textarea></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="help">
+  <div class="line"><h3>Project details</h3><div class="grow"></div><button id="close" class="icon" aria-label="Close details"><i data-icon="x"></i></button></div>
+  <p id="ref"></p>
+  <p id="stats"></p>
+  <p>The project lists unmatched ED numbers. A missing number alone does not establish that a polygon is missing. When a parent ED is present, use its number to find the existing area in ArcGIS Pro.</p>
+  <p>A solid circle highlights a map label or symbol. A dashed circle suggests an approximate search area. Neither circle defines a boundary. Use the target button to hide the circle and Full map to check the legend.</p>
+  <p>Only progress and notes are saved in this browser when local storage is available. Reopen the project to resume. Use Save copy to take the records and your progress to another browser or device.</p>
+  <button id="clearProgress">Clear saved progress for this project</button>
+</dialog>
+<div id="toast" hidden role="status"><span id="message"></span><button id="undo" hidden>Undo</button></div>
+<noscript>Enable JavaScript to read a project on this device.</noscript>
+<script>
+'use strict';
+
+const icons = {
+  file:'M6 2h8l5 5v15H5V2zM13 2v6h6M8 13h8M8 17h6',
+ left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',copy:'M8 8h13v13H8z M15 5V3H3v12h2',
+ import:'M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6',save:'M12 3v13m-5-5 5 5 5-5M4 15v6h16v-6',
+ check:'M4 12l5 5L20 6',minus:'M5 12h14',plus:'M5 12h14M12 5v14',x:'M6 6l12 12M6 18 18 6',
+ search:'M16 16l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0',
+ fit:'M8 4H4v4m12-4h4v4M4 16v4h4m8 0h4v-4M8 9h8v6H8z',expand:'M13 4h7v7M4 13v7h7M20 4l-7 7M4 20l7-7',
+ target:'M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0M12 2v5m0 10v5M2 12h5m10 0h5',
+ note:'M4 3h16v13l-5 5H4zM14 21v-6h6M8 8h8M8 12h4',lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3'
+};
+const svg=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[k]+'"/></svg>';
+document.querySelectorAll('[data-icon]').forEach(i=>i.innerHTML=svg(i.dataset.icon));
+
+
+// This page is intentionally self-contained. Capture only the empty inspector,
+// before initializing the UI or parsing a local project's data block.
+const $ = id => document.getElementById(id);
+const template = document.documentElement.cloneNode(true);
+template.querySelectorAll('#ed-project').forEach(node => node.remove());
+const emptyHTML = '<!doctype html>\n' + template.outerHTML;
+const projectTag = '<scr' + 'ipt type="application/json" id="ed-project">';
+const endTag = '<' + '/script>';
+const here = location.protocol === 'file:';
+const fileLimit = 350_000_000;
+const isED = value => typeof value === 'string' && /^[a-z0-9]+-\d+[a-z]*$/i.test(value);
+const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const nonempty = s => typeof s === 'string' && s.trim().length > 0;
+
+function check(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+// HTML is a container, never a document to render. Old portable projects
+// also contain the literal opening tag in their code before the data block.
+function readProject(text) {
+  if (text.trimStart().startsWith('{')) return JSON.parse(text);
+  const start = text.lastIndexOf(projectTag);
+  const end = text.indexOf(endTag, start + projectTag.length);
+  check(start >= 0 && end > start, 'This file has no Missing ED project. Select a project HTML or JSON file.');
+  return JSON.parse(text.slice(start + projectTag.length, end));
+}
+
+// Keep just the fields used by this reader. Discard unrelated attributes and
+// unreferenced assets so they cannot travel with a saved copy.
+function normalize(input) {
+  check(input?.format === 'census-missing-ed/1', 'Unsupported format. Choose a Missing ED project.');
+  const {key, county, state, year, reference = ''} = input;
+  check(nonempty(key) && /^[-\w]{1,128}$/.test(key) && nonempty(county) &&
+        nonempty(state) && Number.isInteger(year) && typeof reference === 'string',
+        'Check the project identifier, county, state and year.');
+  check(Array.isArray(input.rows) && input.rows.length <= 50000, 'Invalid project row list.');
+  const seen = new Set();
+  const images = Object.create(null);
+  const progress = Object.create(null);
+
+  function image(name) {
+    check(nonempty(name) && record(input.images) && Object.hasOwn(input.images, name),
+          'A referenced scan is missing from this project.');
+    if (!Object.hasOwn(images, name)) {
+      const data = input.images[name];
+      check(typeof data === 'string' && /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(data),
+            'Project images must be embedded WebP, JPEG or PNG files.');
+      images[name] = data;
+    }
+    return name;
+  }
+
+  const rows = input.rows.map((r, index) => {
+    const error = 'Check the fields in project row ' + (index + 1) + '.';
+    check(record(r) && isED(r.ed) && !seen.has(r.ed), 'Each row needs a unique ED number.');
+    const {ed, parent = null, label = '', sourceED = ed} = r;
+    check((parent === null || (isED(parent) && parent !== ed)) &&
+          isED(sourceED) && typeof label === 'string', error);
+    seen.add(ed);
+    check(Array.isArray(r.maps ?? []) && Array.isArray(r.descriptions ?? []), error);
+    const maps = (r.maps ?? []).map(image);
+    const descriptions = (r.descriptions ?? []).map(d => {
+      check(record(d) && typeof d.text === 'string', error);
+      return {page: d.page == null ? null : image(d.page), text: d.text};
+    });
+    let clue = null;
+    if (r.clue != null) {
+      const {level, hint, detail} = r.clue;
+      check(['label', 'area', 'text'].includes(level) && typeof hint === 'string', error);
+      clue = {level, hint, detail: detail == null ? null : image(detail)};
+    }
+    const v = input.progress?.[ed];
+    if (v != null) {
+      check(record(v) && typeof (v.note ?? '') === 'string' && typeof (v.done ?? false) === 'boolean', error);
+      progress[ed] = {done: v.done === true, note: v.note ?? ''};
+    }
+    return {ed, parent, label, sourceED, descriptions, maps, clue};
+  });
+  return {format: input.format, key, county, state, year, reference, rows, images, progress};
+}
+
+function download(parts, name) {
+  const link = document.createElement('a');
+  const blob = new Blob(parts, {type: 'text/html;charset=UTF-8'});
+  const url = URL.createObjectURL(blob);
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+function saveCopy() {
+  if (!project) return;
+  const stamp = Date.now();
+  const name = (project.county + '_' + project.year).replace(/[^\w-]+/g, '_');
+  try {
+    const copy = {...project, key: 'copy-' + stamp, progress};
+    // Escaping every '<' also protects literal closing tags typed into notes.
+    const data = JSON.stringify(copy).replace(/</g, '\\u003c');
+    const split = emptyHTML.lastIndexOf('</body>');
+    download([emptyHTML.slice(0, split), projectTag, data, endTag, emptyHTML.slice(split)],
+             name + '_Missing_ED_' + stamp + '.html');
+    showMessage('Created a local copy with notes and progress.');
+  } catch {
+    showMessage('Could not save this copy. Keep the tab open and try again.');
+  }
+}
+
+function report(text) {
+  if (project) showMessage(text);
+  else $('feedback').textContent = text;
+}
+
+let loading = false;
+async function importFile(file) {
+  if (!file || loading) return;
+  if (project && !stored && !confirm('Your changes are not saved. Replace the current project?')) return;
+  loading = true;
+  $('choose').disabled = $('import').disabled = true;
+  $('feedback').textContent = 'Reading the project on this device…';
+  try {
+    check(/\.(html|json)$/i.test(file.name), 'Choose an HTML or JSON project file.');
+    check(file.size <= fileLimit, 'This project exceeds the 350 MB import limit.');
+    const p = normalize(readProject(await file.text()));
+    boot(p);
+    showMessage('Opened ' + rows.length + ' missing districts.');
+  } catch (err) {
+    report(err instanceof SyntaxError ? 'The project data is not valid JSON.' :
+           err.constructor === Error ? err.message : 'Could not read this project. Check the file and try again.');
+  } finally {
+    loading = false;
+    $('choose').disabled = $('import').disabled = false;
+  }
+}
+
+$('home').hidden = here;
+$('offline').hidden = here;
+$('offline').onclick = () => download([emptyHTML], 'Missing_ED_Inspector.html');
+$('import').onclick = $('choose').onclick = () => $('file').click();
+$('save').onclick = saveCopy;
+$('file').onchange = () => {
+  const file = $('file').files[0];
+  $('file').value = '';
+  importFile(file);
+};
+document.addEventListener('dragover', event => {
+  if (!event.dataTransfer.types.includes('Files')) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = 'copy';
+  $('drop').classList.toggle('drag', $('drop').contains(event.target));
+});
+document.addEventListener('dragleave', event => {
+  if (!$('drop').contains(event.relatedTarget)) $('drop').classList.remove('drag');
+});
+document.addEventListener('drop', event => {
+  event.preventDefault();
+  $('drop').classList.remove('drag');
+  const files = event.dataTransfer.files;
+  if (files.length !== 1) return report('Choose one project at a time.');
+  importFile(files[0]);
+});
+window.addEventListener('DOMContentLoaded', () => {
+  const embedded = $('ed-project');
+  if (!embedded) return;
+  try {
+    const input = JSON.parse(embedded.textContent);
+    embedded.remove();
+    boot(normalize(input));
+  } catch {
+    report('The embedded project could not be read. Choose a valid project file.');
+  }
+});
+
+
+const small = matchMedia('(max-width:890px)');
+const buttons = [...document.querySelectorAll('#modes button')];
+const tabs = [...document.querySelectorAll('#tabs button')];
+let project, rows, byED, progress, refs, selected, cacheKey, revert, timer;
+let mode = 'all', visible = [], stored = true, expanded = false;
+const summary = r => r.descriptions.map(d => d.text).filter(Boolean).join('\n\n');
+
+function showMessage(text, undo) {
+  clearTimeout(timer);
+  revert = undo;
+  $('message').textContent = text;
+  $('undo').hidden = !undo;
+  $('toast').hidden = false;
+  timer = setTimeout(() => {
+    $('toast').hidden = true;
+    revert = null;
+  }, undo ? 5200 : 3300);
+}
+
+$('undo').onclick = () => {
+  const action = revert;
+  revert = null;
+  $('toast').hidden = true;
+  if (action) action();
+};
+
+function noStore() {
+  stored = false;
+  $('status').textContent = 'Save a copy to keep changes';
+  $('local').textContent = 'Autosave unavailable';
+}
+
+// Only completion flags and user notes persist here. Reopening the file
+// supplies the project itself, including the archived images.
+function write() {
+  if (!stored) return;
+  try {
+    localStorage.setItem(cacheKey, JSON.stringify(progress));
+    $('status').textContent = 'Saved in this browser';
+  } catch {
+    noStore();
+  }
+}
+
+function restore(p) {
+  stored = true;
+  $('local').textContent = 'On this device only';
+  $('status').textContent = 'Local autosave';
+  cacheKey = 'missing-ed/v1/' + JSON.stringify([p.key, p.year, p.state, p.county]);
+  let saved;
+  try {
+    const raw = localStorage.getItem(cacheKey);
+    if (raw) saved = JSON.parse(raw);
+    else {
+      localStorage.setItem(cacheKey, '{}');
+      localStorage.removeItem(cacheKey);
+    }
+  } catch {
+    noStore();
+  }
+  const conflict = p.rows.some(({ed}) => {
+    const a = saved?.[ed], b = p.progress[ed];
+    return a && b && (a.note !== b.note || a.done !== b.done);
+  });
+  if (conflict && !confirm('This browser has different progress for this project. Select OK to resume local progress or Cancel to use the copy in the file.')) {
+    saved = null;
+  }
+  progress = Object.create(null);
+  for (const {ed} of p.rows) {
+    const v = saved?.[ed] || p.progress[ed];
+    progress[ed] = {done: v?.done === true, note: typeof v?.note === 'string' ? v.note : ''};
+  }
+  if (conflict && !saved) write();
+}
+
+function createEntry(r) {
+  const e = document.createElement('div');
+  e.className = 'entry';
+  e.innerHTML = '<label><input type="checkbox" autocomplete="off"></label>' +
+    '<button><span class="line"><b></b><i hidden>' + svg('note') + '</i>' +
+    '<span class="grow"></span><span class="badge"></span></span><span class="name"></span></button>';
+  const tick = e.querySelector('input'), badge = e.querySelector('.badge'), btn = e.querySelector('button');
+  tick.setAttribute('aria-label', 'Complete ' + r.ed);
+  tick.onchange = () => setDone(r.ed, tick.checked, false);
+  e.querySelector('b').textContent = r.ed;
+  e.querySelector('.name').textContent = r.label;
+  btn.title = r.label;
+  badge.textContent = r.parent ? 'Parent ' + r.parent : 'No parent';
+  badge.classList.toggle('linked', !!r.parent);
+  btn.onclick = () => {
+    document.body.classList.add('open');
+    select(r.ed, true);
+  };
+  $('list').appendChild(e);
+  const q = [r.ed, r.parent, r.label, summary(r), r.clue?.hint, ...r.maps,
+             ...r.descriptions.map(d => d.page)].join(' ').toLowerCase();
+  refs.set(r.ed, {e, tick, btn, mark: e.querySelector('i'), q});
+}
+
+function boot(p) {
+  restore(p);
+  project = p;
+  rows = p.rows;
+  byED = new Map(rows.map(r => [r.ed, r]));
+  refs = new Map();
+  selected = null;
+  revert = null;
+  rings = true;
+  $('list').replaceChildren();
+  $('welcome').hidden = $('toast').hidden = true;
+  $('workspace').hidden = $('import').hidden = $('save').hidden = false;
+  document.body.classList.remove('open');
+  $('archive').classList.remove('large');
+  for (const r of rows) createEntry(r);
+  $('county').textContent = p.county;
+  $('year').textContent = p.state + ' · ' + p.year;
+  // Keep the public page URL and its history title independent of file contents.
+  if (here) document.title = p.county + ' ' + p.year + ' · Missing ED Inspector';
+  $('ref').textContent = [p.county, p.reference].filter(Boolean).join(' · ');
+  const count = fn => rows.filter(fn).length;
+  $('stats').textContent = [
+    rows.length + ' unmatched EDs',
+    count(r => r.parent) + ' with a parent',
+    count(r => r.clue?.level === 'label') + ' with map markings',
+    count(r => r.clue?.level === 'area') + ' with approximate areas',
+    count(r => r.sourceED !== r.ed) + ' using a related description'
+  ].join(' · ');
+  $('notfound').querySelector('p').textContent = rows.length ?
+    'No districts match these filters.' : 'This project has no missing EDs.';
+  $('reset').hidden = !rows.length;
+  reset();
+}
+
+function reset() {
+  mode = 'all';
+  $('pending').checked = false;
+  $('search').value = '';
+  refresh(true);
+}
+
+function paint(ed) {
+  const {e, tick, mark, btn} = refs.get(ed), v = progress[ed];
+  tick.checked = v.done;
+  mark.hidden = !v.note.trim();
+  e.classList.toggle('active', selected === ed);
+  e.classList.toggle('finished', v.done);
+  if (ed === selected) btn.setAttribute('aria-current', 'true');
+  else btn.removeAttribute('aria-current');
+}
+
+function refresh(first = false, target = null) {
+  const pending = $('pending').checked;
+  const terms = $('search').value.toLowerCase().trim().replace(/[—–－]/g, '-').split(/\s+/);
+  const pool = rows.filter(r => {
+    const v = progress[r.ed];
+    if (pending && v.done) return false;
+    const words = refs.get(r.ed).q + ' ' + v.note.toLowerCase();
+    return terms.every(q => words.includes(q));
+  });
+  const withParent = pool.filter(r => r.parent).length;
+  $('all').textContent = pool.length;
+  $('has').textContent = withParent;
+  $('none').textContent = pool.length - withParent;
+  buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+  visible = pool.filter(r => mode === 'all' || !!r.parent === (mode === 'has')).map(r => r.ed);
+  const kept = new Set(visible);
+  for (const [ed, f] of refs) {
+    f.e.hidden = !kept.has(ed);
+    paint(ed);
+  }
+  const n = rows.filter(r => progress[r.ed].done).length;
+  $('completed').textContent = n + ' / ' + rows.length;
+  $('percent').textContent = (rows.length ? Math.round(n / rows.length * 100) : 100) + '%';
+  $('progress').max = rows.length || 1;
+  $('progress').value = rows.length ? n : 1;
+  $('shown').textContent = visible.length + ' shown';
+  $('notfound').hidden = !!visible.length;
+  if (first) $('list').scrollTop = 0;
+  const id = kept.has(target) ? target : (!first && kept.has(selected) ? selected : visible[0]);
+  if (first || selected !== id) select(id, !first);
+  else controls();
+}
+
+function controls() {
+  const i = visible.indexOf(selected);
+  $('prev').disabled = i <= 0;
+  $('next').disabled = i < 0 || i === visible.length - 1;
+  if (!selected) return;
+  $('ordinal').textContent = (i + 1) + ' / ' + visible.length;
+  const done = progress[selected].done;
+  $('done').classList.toggle('checked', done);
+  const more = visible.some(id => id !== selected && !progress[id].done);
+  $('doneText').textContent = done ? 'Reopen' : more ? 'Done & next' : 'Mark done';
+}
+
+function setDone(ed, done, advance, undoable = true) {
+  const old = progress[ed].done;
+  if (old === done) return;
+  const i = visible.indexOf(ed);
+  let target = selected;
+  if (done && advance) {
+    const ordered = [...visible.slice(i + 1), ...visible.slice(0, i)];
+    target = ordered.find(id => !progress[id].done) || selected;
+  } else if (done && ed === selected && $('pending').checked) {
+    target = visible[i + 1] || visible[i - 1];
+  }
+  progress[ed].done = done;
+  write();
+  refresh(false, target);
+  if (undoable && (advance || $('pending').checked)) {
+    showMessage(ed + (done ? ' completed' : ' reopened'), () => {
+      setDone(ed, old, false, false);
+      if (visible.includes(ed)) select(ed, true);
+    });
+  }
+}
+
+function select(ed, scroll = false) {
+  const old = selected;
+  selected = ed;
+  if (old) paint(old);
+  $('empty').hidden = !!ed;
+  $('viewer').hidden = !ed;
+  if (!ed) {
+    document.body.classList.remove('open');
+    $('archive').classList.remove('large');
+    $('scan').removeAttribute('src');
+    $('note').value = '';
+    return;
+  }
+  paint(ed);
+  controls();
+  if (scroll && !small.matches) refs.get(ed).e.scrollIntoView({block: 'nearest'});
+  const r = byED.get(ed);
+  $('ed').textContent = ed;
+  $('note').value = progress[ed].note;
+  $('guide').classList.toggle('found', !!r.parent);
+  $('copyParent').hidden = !r.parent;
+  $('kind').textContent = r.parent ? 'Parent ED ' + r.parent : 'No parent ED';
+  $('hint').textContent = r.parent ? 'Search for this parent in ArcGIS Pro.' :
+      r.clue?.hint || 'No location has been identified.';
+  $('qualifier').textContent = r.sourceED !== ed ? 'Reference only · ED ' + r.sourceED :
+      !summary(r) ? 'No description recorded' : r.descriptions.length > 1 ? 'Multiple sources' : '';
+  expanded = false;
+  setDesc();
+  switchTab(r.clue?.detail ? 'clip' : 'doc');
+  $('viewer').scrollTop = 0;
+}
+
+function setDesc() {
+  const text = summary(byED.get(selected));
+  $('desc').classList.toggle('long', expanded);
+  $('desc').textContent = text ? (expanded ? text : text.replace(/\n+/g, '  ·  ')) :
+      'The description is blank. Check the original record if available.';
+  $('desc').scrollTop = 0;
+  $('more').textContent = expanded ? 'Collapse' : 'Expand';
+  $('more').hidden = !text || (!expanded && !text.includes('\n') &&
+      $('desc').scrollHeight <= $('desc').clientHeight + 1);
+}
+
+function step(delta) {
+  const id = visible[visible.indexOf(selected) + delta];
+  if (id) select(id, true);
+}
+
+async function copy(text) {
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    showMessage('Copied ' + text);
+  } catch {
+    prompt('Copy this ED number', text);
+  }
+}
+
+$('prev').onclick = () => step(-1);
+$('next').onclick = () => step(1);
+$('done').onclick = () => {
+  if (selected) setDone(selected, !progress[selected].done, !progress[selected].done);
+};
+$('back').onclick = () => {
+  document.body.classList.remove('open');
+  if (selected) refs.get(selected).e.scrollIntoView({block: 'nearest'});
+};
+$('more').onclick = () => { expanded = !expanded; setDesc(); };
+$('note').oninput = () => {
+  if (!selected) return;
+  progress[selected].note = $('note').value;
+  paint(selected);
+  write();
+};
+$('pending').onchange = $('search').oninput = () => refresh(true);
+buttons.forEach(b => b.onclick = () => { mode = b.dataset.mode; refresh(true); });
+$('reset').onclick = reset;
+$('copy').onclick = () => copy(selected);
+$('copyParent').onclick = () => copy(byED.get(selected)?.parent);
+$('about').onclick = () => $('help').showModal();
+$('close').onclick = () => $('help').close();
+$('clearProgress').onclick = () => {
+  if (!confirm('Remove this project’s changes from this browser and restore the imported progress?')) return;
+  try { localStorage.removeItem(cacheKey); } catch { noStore(); }
+  $('help').close();
+  boot(project);
+};
+
+
+const stage = $('stage'), paper = $('paper'), scan = $('scan');
+let scale = 1, sx = 0, sy = 0, drag = null, tab, rings = true;
+
+function switchTab(requested) {
+  const r = byED.get(selected);
+  const pages = {
+    clip: r.clue?.detail ? [r.clue.detail] : [],
+    map: r.maps,
+    doc: r.descriptions.filter(d => d.page).map(d => d.page)
+  };
+  tab = pages[requested].length ? requested : Object.keys(pages).find(k => pages[k].length);
+  tabs.forEach(b => {
+    b.hidden = !pages[b.dataset.tab].length;
+    b.setAttribute('aria-pressed', String(b.dataset.tab === tab));
+  });
+  $('archive').hidden = !tab;
+  if (!tab) {
+    scan.removeAttribute('src');
+    $('archive').classList.remove('large');
+    return;
+  }
+  $('pages').replaceChildren();
+  pages[tab].forEach((file, i) => {
+    const opt = document.createElement('option');
+    opt.value = file;
+    const suffix = file.split('-').at(-1).replace(/\.\w+$/, '');
+    opt.textContent = tab === 'map' ? 'Map ' + suffix : 'Image ' + (i + 1);
+    $('pages').append(opt);
+  });
+  $('pages').hidden = pages[tab].length <= 1;
+  changeImage();
+}
+
+function changeImage() {
+  const r = byED.get(selected), key = $('pages').value;
+  const clipping = tab === 'clip', area = r.clue?.level === 'area';
+  const markable = clipping && r.clue?.level !== 'text';
+  $('ringBtn').hidden = !markable;
+  $('ring').hidden = !markable || !rings;
+  $('ring').classList.toggle('area', area);
+  $('ringBtn').setAttribute('aria-pressed', String(rings));
+  $('source').textContent = clipping ? 'Detail · ' + (r.maps[0] || key) : key;
+  $('legend').textContent = markable ?
+    (area ? 'Dashed circle · Approximate search area' : 'Solid circle · Map marking') :
+    'Scroll to zoom · Drag to move';
+  scan.alt = selected + ' ' + $('source').textContent;
+  paper.style.visibility = 'hidden';
+  $('noImage').hidden = true;
+  scan.src = project.images[key];
+  if (scan.complete && scan.naturalWidth) fit();
+}
+
+function draw() {
+  const w = scan.naturalWidth * scale, h = scan.naturalHeight * scale;
+  const cw = stage.clientWidth, ch = stage.clientHeight;
+  if (!cw || !ch || !w || !h) return;
+  sx = w <= cw ? (cw - w) / 2 : Math.min(0, Math.max(cw - w, sx));
+  sy = h <= ch ? (ch - h) / 2 : Math.min(0, Math.max(ch - h, sy));
+  paper.style.width = w + 'px';
+  paper.style.height = h + 'px';
+  paper.style.transform = 'translate(' + sx + 'px,' + sy + 'px)';
+  paper.style.visibility = 'visible';
+  $('ring').style.borderWidth = Math.max(2, Math.min(4, Math.round(w / 185))) + 'px';
+}
+
+function fitScale() {
+  return Math.min((stage.clientWidth - 10) / scan.naturalWidth, (stage.clientHeight - 10) / scan.naturalHeight);
+}
+
+function fit() {
+  if (!scan.naturalWidth || stage.clientHeight < 11 || !scan.complete) return;
+  scale = fitScale();
+  sx = sy = 0;
+  draw();
+}
+
+function zoom(factor, x = stage.clientWidth / 2, y = stage.clientHeight / 2) {
+  if (!scan.naturalWidth || !scan.complete) return;
+  const m = fitScale();
+  const z = Math.max(m, Math.min(Math.max(4, m * 4), scale * factor));
+  sx = x - (x - sx) * z / scale;
+  sy = y - (y - sy) * z / scale;
+  scale = z;
+  draw();
+}
+
+scan.onload = fit;
+scan.onerror = () => {
+  if (!scan.hasAttribute('src')) return;
+  $('noImage').textContent = 'The embedded image could not be decoded.';
+  $('noImage').hidden = false;
+};
+new ResizeObserver(fit).observe(stage);
+stage.onwheel = e => {
+  e.preventDefault();
+  const box = stage.getBoundingClientRect();
+  zoom(e.deltaY < 0 ? 1.22 : 1 / 1.22, e.clientX - box.left, e.clientY - box.top);
+};
+stage.onpointerdown = e => {
+  if (e.button !== 0) return;
+  stage.setPointerCapture(e.pointerId);
+  drag = [e.pointerId, e.clientX - sx, e.clientY - sy];
+};
+stage.onpointermove = e => {
+  if (drag?.[0] === e.pointerId) {
+    sx = e.clientX - drag[1];
+    sy = e.clientY - drag[2];
+    draw();
+  }
+};
+stage.onpointerup = stage.onpointercancel = stage.onlostpointercapture = () => { drag = null; };
+stage.ondblclick = $('fit').onclick = fit;
+$('in').onclick = () => zoom(1.45);
+$('out').onclick = () => zoom(1 / 1.45);
+$('pages').onchange = changeImage;
+tabs.forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+$('ringBtn').onclick = () => {
+  rings = !rings;
+  $('ring').hidden = !rings;
+  $('ringBtn').setAttribute('aria-pressed', String(rings));
+};
+$('expand').onclick = () => {
+  $('archive').classList.toggle('large');
+  fit();
+};
+document.addEventListener('keydown', e => {
+  if (!project || $('help').open || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Escape') {
+    if ($('archive').classList.contains('large')) $('archive').classList.remove('large');
+    else if (small.matches && document.body.classList.contains('open')) $('back').click();
+    return;
+  }
+  if (!selected || ['TEXTAREA', 'INPUT', 'SELECT'].includes(e.target.tagName)) return;
+  if (e.key === 'ArrowRight') step(1);
+  else if (e.key === 'ArrowLeft') step(-1);
+  else if (e.key === '+' || e.key === '=') zoom(1.4);
+  else if (e.key === '-') zoom(1 / 1.4);
+});
+
+</script>
+</body>
+</html>
